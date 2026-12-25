@@ -629,18 +629,18 @@
             </button>
           </form>
 
-          <!-- Optional Relay URL Override (Defaults to kvdb.io for GitHub index.html) -->
+          <!-- Optional Relay URL Override (Defaults to Firebase Realtime Database) -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <label for="setting-kv-base-url" class="text-[11px] font-bold text-slate-700">
-                Cloud Relay Endpoint (stays on kvdb.io by default)
+                Cloud Database URL (Firebase Realtime Database)
               </label>
               <button type="button" id="reset-kv-base-btn"
                 class="text-[11px] font-bold text-sky-700 hover:text-sky-900 underline">
-                Reset to kvdb.io
+                Reset to Default Firebase
               </button>
             </div>
-            <input type="url" id="setting-kv-base-url" placeholder="https://kvdb.io/A9xK2mP7qR4vW8nL3zY6bT"
+            <input type="url" id="setting-kv-base-url" placeholder="https://homesync-family-395d2-default-rtdb.firebaseio.com"
               class="w-full px-3 py-2 rounded-xl bg-white border border-sky-200 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
 
@@ -910,8 +910,8 @@
       { id: "cat-medicine", name: "Medicine & First Aid" }
     ];
 
-    const DEFAULT_SYNC_CODE = "shemmessian-home-2026";
-    const KVDB_DEFAULT_BASE = "https://kvdb.io/A9xK2mP7qR4vW8nL3zY6bT";
+    const DEFAULT_SYNC_CODE = "shemmessian2026";
+    const FIREBASE_DEFAULT_BASE = "https://homesync-family-395d2-default-rtdb.firebaseio.com";
 
     const DEFAULT_SETTINGS = {
       partner1Name: "Husband",
@@ -921,7 +921,7 @@
       notificationsEnabled: true,
       crossPushEnabled: true,
       syncCode: DEFAULT_SYNC_CODE,
-      kvBaseUrl: KVDB_DEFAULT_BASE
+      kvBaseUrl: FIREBASE_DEFAULT_BASE
     };
 
     const DEFAULT_ITEMS = [
@@ -1008,13 +1008,25 @@
     ];
 
     const LOCAL_STORAGE_KEY = "homesync_household_inventory_v3";
-    // Default GitHub relay stays on kvdb.io; can be overridden per-device in Settings
-    const CLOUD_KV_BASE = KVDB_DEFAULT_BASE;
+    // Connected directly to your Firebase Realtime Database
+    const CLOUD_KV_BASE = FIREBASE_DEFAULT_BASE;
     const NTFY_BASE = "https://ntfy.sh";
 
     function getCloudKvBase() {
       const configured = String(state.settings?.kvBaseUrl || CLOUD_KV_BASE).trim().replace(/\/+$/, "");
-      return configured || CLOUD_KV_BASE;
+      // Automatically upgrade old dead kvdb.io defaults to your new Firebase URL
+      if (!configured || configured.includes("kvdb.io")) {
+        return FIREBASE_DEFAULT_BASE;
+      }
+      return configured;
+    }
+
+    function buildCloudEndpoint(code, withCacheBuster = false) {
+      const base = getCloudKvBase();
+      const safeCode = encodeURIComponent(sanitizeSyncCode(code));
+      const isFirebase = base.includes("firebaseio.com") || base.includes("firebasedatabase.app");
+      const url = isFirebase ? `${base}/homesync/${safeCode}.json` : `${base}/${safeCode}`;
+      return withCacheBuster ? `${url}?t=${Date.now()}` : url;
     }
 
     // -----------------------------------------------------------------------
@@ -1100,7 +1112,7 @@
     let isPushingToCloud = false;
     async function pushStateToCloud() {
       const code = sanitizeSyncCode(state.settings.syncCode);
-      const endpoint = `${getCloudKvBase()}/${encodeURIComponent(code)}`;
+      const endpoint = buildCloudEndpoint(code, false);
       isPushingToCloud = true;
       updateCloudBadgeUI("syncing", "Syncing...");
 
@@ -1139,7 +1151,7 @@
     async function pullStateFromCloud(notifyOnRemoteChange = true) {
       if (isPushingToCloud) return;
       const code = sanitizeSyncCode(state.settings.syncCode);
-      const endpoint = `${getCloudKvBase()}/${encodeURIComponent(code)}?t=${Date.now()}`;
+      const endpoint = buildCloudEndpoint(code, true);
 
       try {
         const res = await fetch(endpoint, { cache: "no-store" });
@@ -1155,6 +1167,12 @@
         }
 
         const remote = await res.json();
+        if (remote === null) {
+          // Firebase returns HTTP 200 with `null` when path does not exist yet
+          state.updatedTimestamp = state.updatedTimestamp || Date.now();
+          await pushStateToCloud();
+          return;
+        }
         updateCloudBadgeUI("live", "Live Sync");
 
         if (remote && typeof remote.updatedTimestamp === "number" && remote.updatedTimestamp > state.updatedTimestamp) {
@@ -2166,7 +2184,7 @@
         const rawRelay = document.getElementById("setting-kv-base-url").value.trim().replace(/\/+$/, "");
         const cleanCode = sanitizeSyncCode(rawCode);
         state.settings.syncCode = cleanCode;
-        state.settings.kvBaseUrl = rawRelay || KVDB_DEFAULT_BASE;
+        state.settings.kvBaseUrl = rawRelay || FIREBASE_DEFAULT_BASE;
         state.updatedTimestamp = 0; // Allow pulling existing family data if code already exists
         document.getElementById("setting-sync-code").value = cleanCode;
         document.getElementById("setting-kv-base-url").value = getCloudKvBase();
@@ -2178,11 +2196,11 @@
       });
 
       document.getElementById("reset-kv-base-btn").addEventListener("click", async () => {
-        state.settings.kvBaseUrl = KVDB_DEFAULT_BASE;
+        state.settings.kvBaseUrl = FIREBASE_DEFAULT_BASE;
         state.updatedTimestamp = 0;
-        document.getElementById("setting-kv-base-url").value = KVDB_DEFAULT_BASE;
+        document.getElementById("setting-kv-base-url").value = FIREBASE_DEFAULT_BASE;
         saveToLocalOnly();
-        showToast("Reset cloud relay back to kvdb.io");
+        showToast("Reset cloud database to Firebase");
         await pullStateFromCloud(false);
         renderAll();
       });
