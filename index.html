@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HomeSync">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f172a">
+  <title>HomeSync — Household Inventory Manager</title>
+  <!-- Dynamic PWA Manifest & Home Screen Icon -->
+  <link id="pwa-manifest" rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22HomeSync%20%E2%80%94%20Household%20Inventory%22%2C%22short_name%22%3A%22HomeSync%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%230f172a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Bcharset%3Dutf-8%2C%253Csvg%2520xmlns%253D%2522http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2522%2520viewBox%253D%25220%25200%2520512%2520512%2522%253E%253Crect%2520width%253D%2522512%2522%2520height%253D%2522512%2522%2520rx%253D%2522112%2522%2520fill%253D%2522%2523059669%2522%252F%253E%253Cpath%2520d%253D%2522M256%2520112L96%2520240h48v160h96v-96h32v96h96V240h48L256%2520112z%2522%2520fill%253D%2522%2523ffffff%2522%252F%253E%253C%252Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%23059669%22%2F%3E%3Cpath%20d%3D%22M256%20112L96%20240h48v160h96v-96h32v96h96V240h48L256%20112z%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar for category pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeSlideIn 0.22s ease-out forwards;
+    }
+    @keyframes bannerDrop {
+      from {
+        opacity: 0;
+        transform: translate(-50%, -24px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+      }
+    }
+    .animate-banner-drop {
+      animation: bannerDrop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-y-0{top:0px;bottom:0px}.bottom-4{bottom:1rem}.left-0{left:0px}.left-1\/2{left:50%}.right-0{right:0px}.right-3\.5{right:0.875rem}.right-4{right:1rem}.top-0{top:0px}.top-3{top:0.75rem}.top-3\.5{top:0.875rem}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-2\.5{margin-bottom:0.625rem}.mb-3{margin-bottom:0.75rem}.ml-auto{margin-left:auto}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-12{height:3rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-20{height:5rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-9{height:2.25rem}.max-h-60{max-height:15rem}.max-h-\[92vh\]{max-height:92vh}.min-h-screen{min-height:100vh}.w-12{width:3rem}.w-2{width:0.5rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-\[92\%\]{width:92%}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-2xl{max-width:42rem}.max-w-5xl{max-width:64rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-xs{max-width:20rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.list-inside{list-style-position:inside}.list-decimal{list-style-type:decimal}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-200\/90{border-color:rgb(253 230 138 / 0.9)}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183 / var(--tw-border-opacity, 1))}.border-emerald-400\/30{border-color:rgb(52 211 153 / 0.3)}.border-emerald-600{--tw-border-opacity:1;border-color:rgb(5 150 105 / var(--tw-border-opacity, 1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-200\/90{border-color:rgb(226 232 240 / 0.9)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-900{--tw-border-opacity:1;border-color:rgb(15 23 42 / var(--tw-border-opacity, 1))}.border-transparent{border-color:transparent}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-200\/80{background-color:rgb(253 230 138 / 0.8)}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-50\/80{background-color:rgb(255 251 235 / 0.8)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-50\/70{background-color:rgb(236 253 245 / 0.7)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/60{background-color:rgb(15 23 42 / 0.6)}.bg-slate-900\/65{background-color:rgb(15 23 42 / 0.65)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.from-slate-100{--tw-gradient-from:#f1f5f9 var(--tw-gradient-from-position);--tw-gradient-to:rgb(241 245 249 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-emerald-50\/40{--tw-gradient-to:rgb(236 253 245 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(236 253 245 / 0.4) var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-amber-50\/40{--tw-gradient-to:rgb(255 251 235 / 0.4) var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-7{padding-top:1.75rem;padding-bottom:1.75rem}.pb-1{padding-bottom:0.25rem}.pb-24{padding-bottom:6rem}.pl-10{padding-left:2.5rem}.pl-2\.5{padding-left:0.625rem}.pl-3\.5{padding-left:0.875rem}.pr-1{padding-right:0.25rem}.pr-3{padding-right:0.75rem}.pr-4{padding-right:1rem}.pr-9{padding-right:2.25rem}.pt-1{padding-top:0.25rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.pt-5{padding-top:1.25rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-amber-700\/80{color:rgb(180 83 9 / 0.8)}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-800\/80{color:rgb(146 64 14 / 0.8)}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-700\/80{color:rgb(4 120 87 / 0.8)}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-emerald-600\/20{--tw-shadow-color:rgb(5 150 105 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.selection\:bg-emerald-100 *::selection{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.selection\:text-emerald-900 *::selection{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.selection\:bg-emerald-100::selection{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.selection\:text-emerald-900::selection{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.hover\:border-amber-300:hover{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.hover\:border-emerald-300:hover{--tw-border-opacity:1;border-color:rgb(110 231 183 / var(--tw-border-opacity, 1))}.hover\:border-slate-300:hover{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-200:hover{--tw-bg-opacity:1;background-color:rgb(253 230 138 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-50:hover{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-200:hover{--tw-bg-opacity:1;background-color:rgb(167 243 208 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-50:hover{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200\/80:hover{background-color:rgb(226 232 240 / 0.8)}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/20:hover{background-color:rgb(255 255 255 / 0.2)}.hover\:text-amber-800:hover{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.hover\:text-emerald-700:hover{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.hover\:text-emerald-800:hover{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.hover\:text-slate-600:hover{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-emerald-500:focus{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-emerald-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(16 185 129 / var(--tw-ring-opacity, 1))}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:block{display:block}.sm\:inline{display:inline}.sm\:max-w-sm{max-width:24rem}.sm\:flex-initial{flex:0 1 auto}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-2{gap:0.5rem}.sm\:gap-4{gap:1rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-xs{font-size:0.75rem;line-height:1rem}}@media (min-width: 768px){.md\:inline{display:inline}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:inline{display:inline}}</style></head>
+<body class="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Phone-Style Top Alert Banner Container -->
+  <div id="phone-alert-banner-host" class="fixed top-3 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none"></div>
+
+  <!-- Toast / Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"></div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: LOGIN & PARTNER CHECK-IN SCREEN                               -->
+  <!-- ===================================================================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-slate-100 via-emerald-50/40 to-amber-50/40">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden animate-fade-in">
+      <!-- Top Header Banner -->
+      <div class="bg-slate-900 text-white px-6 py-7 text-center relative overflow-hidden">
+        <button type="button" id="login-install-app-btn" class="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-emerald-300 border border-white/15 text-xs font-bold transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="smartphone" aria-hidden="true" class="lucide lucide-smartphone w-3.5 h-3.5"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"></rect><path d="M12 18h.01"></path></svg>
+          <span>Install App</span>
+        </button>
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-400 mb-3">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="home" aria-hidden="true" class="lucide lucide-home w-6 h-6"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">HomeSync</h1>
+        <p class="text-slate-300 text-sm mt-1.5">Shared household checklist so you never buy duplicates.</p>
+      </div>
+
+      <div class="p-6 sm:p-7 space-y-6">
+        <!-- Partner Selection Toggle -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5 text-center">
+            Who is checking in?
+          </label>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="select-partner1-btn" class="partner-select-btn flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 font-semibold text-sm transition-all shadow-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="user-check" aria-hidden="true" class="lucide lucide-user-check w-4 h-4 text-emerald-600"><path d="m16 11 2 2 4-4"></path><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+              <span id="login-p1-label">Husband</span>
+            </button>
+            <button type="button" id="select-partner2-btn" class="partner-select-btn flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 font-semibold text-sm transition-all">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="user" aria-hidden="true" class="lucide lucide-user w-4 h-4 text-slate-400"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              <span id="login-p2-label">Wife</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Shared Household Login Form -->
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="login-username" class="block text-xs font-semibold text-slate-700 mb-1">Shared Household Username</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="users" aria-hidden="true" class="lucide lucide-users w-4 h-4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>
+              </span>
+              <input type="text" id="login-username" required="" autocomplete="username" placeholder="e.g. home" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
+            </div>
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1">Shared Household Password</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="lock" aria-hidden="true" class="lucide lucide-lock w-4 h-4"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              </span>
+              <input type="password" id="login-password" required="" autocomplete="current-password" placeholder="••••" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
+            </div>
+          </div>
+
+          <div id="login-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5 flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="alert-circle" aria-hidden="true" class="lucide lucide-alert-circle w-4 h-4 shrink-0"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
+            <span>Incorrect household username or password.</span>
+          </div>
+
+          <button type="submit" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+            <span>Enter Household Checklist</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-right" aria-hidden="true" class="lucide lucide-arrow-right w-4 h-4"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </button>
+        </form>
+
+        <!-- Quick Demo Access Bar -->
+        <div class="pt-4 border-t border-slate-100">
+          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5">
+            <div class="flex items-center justify-between text-xs text-slate-500 mb-2.5">
+              <span class="font-semibold text-slate-700 flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sparkles" aria-hidden="true" class="lucide lucide-sparkles w-3.5 h-3.5 text-amber-500"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
+                Quick Demo Access
+              </span>
+              <span id="demo-credentials-hint" class="font-mono bg-white px-2 py-0.5 rounded-md border border-slate-200 text-[11px]">User: home | Pass: 1234</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="demo-p1-btn" class="py-2 px-3 rounded-xl bg-white hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 font-semibold text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
+                <span>Enter as <span id="demo-p1-name">Husband</span></span>
+              </button>
+              <button type="button" id="demo-p2-btn" class="py-2 px-3 rounded-xl bg-white hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 font-semibold text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
+                <span>Enter as <span id="demo-p2-name">Wife</span></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: MAIN DASHBOARD & INVENTORY MANAGER                            -->
+  <!-- ===================================================================== -->
+  <div id="dashboard-screen" class="hidden min-h-screen pb-24">
+    <!-- Sticky Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+        <!-- Brand & Save Indicator -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="home" aria-hidden="true" class="lucide lucide-home w-5 h-5"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg font-extrabold tracking-tight text-slate-900 truncate">HomeSync</h1>
+              <span id="save-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-3 h-3"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>
+                <span id="save-status-text">Saved</span>
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 hidden sm:block truncate">Shared household checklist &amp; category manager</p>
+          </div>
+        </div>
+        <!-- Right Controls: Alerts Toggle, Install App, Active Partner, Switch Partner, Settings -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- Phone Notifications Toggle Button -->
+          <button type="button" id="header-alerts-btn" title="Toggle Phone &amp; Low-Stock Alerts" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200 transition flex items-center gap-1.5 text-xs font-bold">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="bell-off" aria-hidden="true" id="header-alerts-icon" class="lucide lucide-bell-off w-4 h-4 text-slate-500"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742"></path><path d="m2 2 20 20"></path><path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05"></path></svg>
+            <span id="header-alerts-label" class="hidden sm:inline">Alerts Off</span>
+          </button>
+
+          <!-- Install App Button -->
+          <button type="button" id="header-install-app-btn" title="Install HomeSync on Phone" class="px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition flex items-center gap-1.5 text-xs font-bold">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="smartphone" aria-hidden="true" class="lucide lucide-smartphone w-4 h-4 text-emerald-600"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"></rect><path d="M12 18h.01"></path></svg>
+            <span class="hidden md:inline">Install App</span>
+          </button>
+
+          <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-full pl-2.5 pr-1 py-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="active-partner-badge" class="text-xs font-bold text-slate-800 pr-1">Husband</span>
+            <button type="button" id="switch-partner-btn" title="Switch Partner" class="text-[11px] font-semibold bg-white hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded-full border border-slate-200 shadow-xs transition">
+              Switch
+            </button>
+          </div>
+
+          <button type="button" id="open-settings-btn" title="Household Settings &amp; Categories" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200 transition flex items-center gap-1.5">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="settings" aria-hidden="true" class="lucide lucide-settings w-4 h-4"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            <span class="hidden lg:inline text-xs font-semibold">Settings</span>
+          </button>
+
+          <button type="button" id="logout-btn" title="Sign Out" class="p-2.5 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="log-out" aria-hidden="true" class="lucide lucide-log-out w-4 h-4"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
+
+      <!-- KPI Summary Cards (Clickable Quick Tabs) -->
+      <section class="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <button type="button" data-status-filter="all" class="kpi-card text-left p-3.5 sm:p-4 rounded-2xl bg-white border-2 border-slate-900 shadow-sm transition-all">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">All Home Items</span>
+            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="package" aria-hidden="true" class="lucide lucide-package w-4 h-4"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"></path><path d="M12 22V12"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><path d="m7.5 4.27 9 5.15"></path></svg>
+            </span>
+          </div>
+          <div id="kpi-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+          <p class="text-[11px] text-slate-500 mt-0.5 hidden sm:block">Across <span id="kpi-cat-count">0</span> saved categories</p>
+        </button>
+
+        <button type="button" data-status-filter="low" class="kpi-card text-left p-3.5 sm:p-4 rounded-2xl bg-white border-2 border-transparent hover:border-amber-300 shadow-sm transition-all">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-700">Reminders / Buy</span>
+            <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="bell-ring" aria-hidden="true" class="lucide lucide-bell-ring w-4 h-4"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M22 8c0-2.3-.8-4.3-2-6"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path><path d="M4 2C2.8 3.7 2 5.7 2 8"></path></svg>
+            </span>
+          </div>
+          <div id="kpi-low" class="text-2xl sm:text-3xl font-extrabold text-amber-600">0</div>
+          <p class="text-[11px] text-amber-700/80 mt-0.5 hidden sm:block">At or below min stock</p>
+        </button>
+
+        <button type="button" data-status-filter="ok" class="kpi-card text-left p-3.5 sm:p-4 rounded-2xl bg-white border-2 border-transparent hover:border-emerald-300 shadow-sm transition-all">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-700">No Need to Buy</span>
+            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle" aria-hidden="true" class="lucide lucide-check-circle w-4 h-4"><path d="M21.801 10A10 10 0 1 1 17 3.335"></path><path d="m9 11 3 3L22 4"></path></svg>
+            </span>
+          </div>
+          <div id="kpi-ok" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">0</div>
+          <p class="text-[11px] text-emerald-700/80 mt-0.5 hidden sm:block">Well stocked at home</p>
+        </button>
+      </section>
+
+      <!-- Search, Status Filter Bar & Add Item CTA -->
+      <section class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm space-y-3.5">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <!-- Search Input -->
+          <div class="relative flex-1">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="search" aria-hidden="true" class="lucide lucide-search w-4 h-4"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
+            </span>
+            <input type="text" id="search-input" placeholder="Search items, brands, notes, or categories..." class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+            <button type="button" id="clear-search-btn" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+          </div>
+
+          <!-- Add New Item Primary Button -->
+          <button type="button" id="open-add-item-btn" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm shadow-emerald-600/20 transition flex items-center justify-center gap-2 shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" aria-hidden="true" class="lucide lucide-plus w-4 h-4"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+            <span>Add Item</span>
+          </button>
+        </div>
+
+        <!-- Quick Status Filter Pills -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-1.5" id="status-filter-pills">
+            <button type="button" data-status-filter="all" class="status-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition">
+              Everything
+            </button>
+            <button type="button" data-status-filter="ok" class="status-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition">
+              ✅ In Stock (No Need to Buy)
+            </button>
+            <button type="button" data-status-filter="low" class="status-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-amber-50 hover:text-amber-800 transition">
+              🔔 Low Stock / Need to Buy
+            </button>
+          </div>
+
+          <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer select-none">
+            <input type="checkbox" id="group-by-category-toggle" checked="" class="rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
+            <span>Group by Category</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- PERSISTENT CATEGORY TABS & INLINE CATEGORY CREATOR BAR            -->
+      <!-- ================================================================= -->
+      <section class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="folder-heart" aria-hidden="true" class="lucide lucide-folder-heart w-4 h-4 text-emerald-600"><path d="M10.638 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v3.417"></path><path d="M14.62 18.8A2.25 2.25 0 1 1 18 15.836a2.25 2.25 0 1 1 3.38 2.966l-2.626 2.856a.998.998 0 0 1-1.507 0z"></path></svg>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600">Saved Categories</h2>
+            <span class="text-[11px] text-slate-400 hidden sm:inline">(Empty categories stay saved automatically)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="toggle-inline-cat-btn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="folder-plus" aria-hidden="true" class="lucide lucide-folder-plus w-3.5 h-3.5"><path d="M12 10v6"></path><path d="M9 13h6"></path><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+              <span>+ New Category</span>
+            </button>
+            <button type="button" id="manage-categories-shortcut-btn" title="Rename or Delete Categories" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="edit-3" aria-hidden="true" class="lucide lucide-edit-3 w-3.5 h-3.5"><path d="M13 21h8"></path><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path></svg>
+              <span class="hidden sm:inline">Manage</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Quick Add Category Drawer (Hidden by default) -->
+        <form id="inline-add-category-form" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 flex flex-col sm:flex-row gap-2 animate-fade-in">
+          <input type="text" id="inline-new-category-input" placeholder="Enter new category name (e.g., Pet Supplies, Garage, Spices)..." class="flex-1 px-3 py-2 rounded-lg bg-white border border-emerald-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <div class="flex items-center gap-2">
+            <button type="submit" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="save" aria-hidden="true" class="lucide lucide-save w-3.5 h-3.5"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path><path d="M7 3v4a1 1 0 0 0 1 1h7"></path></svg>
+              <span>Save Category</span>
+            </button>
+            <button type="button" id="cancel-inline-cat-btn" class="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs font-semibold transition">
+              Cancel
+            </button>
+          </div>
+        </form>
+
+        <!-- Category Filter Pills Strip -->
+        <div id="category-tabs-container" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SHOPPING & LOW-STOCK REMINDERS HIGHLIGHT SECTION                  -->
+      <!-- ================================================================= -->
+      <section id="reminders-section" class="bg-amber-50/80 border border-amber-200/90 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="shopping-cart" aria-hidden="true" class="lucide lucide-shopping-cart w-4 h-4"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"></path><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"></path><circle cx="18" cy="20" r="2"></circle><circle cx="8" cy="20" r="2"></circle></svg>
+            </div>
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-amber-950">Shopping &amp; Low-Stock Reminders</h2>
+              <p class="text-xs text-amber-800/80">Items at or below their minimum stock threshold — tap "+1 Bought" when restocked.</p>
+            </div>
+          </div>
+          <span id="reminders-badge-count" class="px-2.5 py-1 rounded-full bg-amber-200/80 text-amber-900 text-xs font-extrabold">
+            0 to buy
+          </span>
+        </div>
+
+        <div id="reminders-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- MAIN HOUSEHOLD INVENTORY LIST (GROUPED BY SAVED CATEGORIES)       -->
+      <!-- ================================================================= -->
+      <section id="inventory-container" class="space-y-5">
+        <!-- Populated dynamically via JS -->
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: ADD / EDIT HOUSEHOLD ITEM                                    -->
+  <!-- ===================================================================== -->
+  <div id="item-modal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-fade-in my-auto">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="package-plus" aria-hidden="true" class="lucide lucide-package-plus w-5 h-5 text-emerald-400"><path d="M12 22V12"></path><path d="M16 17h6"></path><path d="M19 14v6"></path><path d="M21 10.535V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.675-.955"></path><path d="M3.29 7 12 12l8.71-5"></path><path d="m7.5 4.27 8.997 5.148"></path></svg>
+          <h3 id="item-modal-title" class="text-base font-bold">Add Household Item</h3>
+        </div>
+        <button type="button" id="close-item-modal-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-5 h-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+
+      <form id="item-form" class="p-6 space-y-4">
+        <input type="hidden" id="item-id">
+
+        <!-- Item Name -->
+        <div>
+          <label for="item-name" class="block text-xs font-bold text-slate-700 mb-1">
+            Item Name <span class="text-rose-500">*</span>
+          </label>
+          <input type="text" id="item-name" required="" placeholder="e.g., Dish Soap, Paper Towels, Olive Oil" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+
+        <!-- Category Selector + Inline "+ New Category" Saver -->
+        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="item-category" class="block text-xs font-bold text-slate-700">
+              Category <span class="text-rose-500">*</span>
+            </label>
+            <button type="button" id="modal-toggle-new-cat-btn" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus-circle" aria-hidden="true" class="lucide lucide-plus-circle w-3.5 h-3.5"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path><path d="M12 8v8"></path></svg>
+              <span>+ New Category</span>
+            </button>
+          </div>
+
+          <select id="item-category" required="" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <!-- Populated dynamically -->
+          </select>
+
+          <!-- Inline New Category Adder inside Modal -->
+          <div id="modal-new-cat-box" class="hidden pt-1 space-y-1.5">
+            <label class="block text-[11px] font-semibold text-emerald-800">Create &amp; Save New Category:</label>
+            <div class="flex gap-2">
+              <input type="text" id="modal-new-cat-input" placeholder="New category name..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-emerald-300 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <button type="button" id="modal-add-cat-btn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shrink-0">
+                Add &amp; Save
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quantity & Minimum Threshold Steppers -->
+        <div class="grid grid-cols-2 gap-3.5">
+          <!-- In House Quantity -->
+          <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+            <label class="block text-xs font-bold text-slate-700 mb-2 text-center">In House Quantity</label>
+            <div class="flex items-center justify-between bg-white border border-slate-300 rounded-xl p-1">
+              <button type="button" id="qty-minus-btn" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold flex items-center justify-center transition">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="minus" aria-hidden="true" class="lucide lucide-minus w-4 h-4"><path d="M5 12h14"></path></svg>
+              </button>
+              <input type="number" id="item-qty" min="0" value="1" required="" class="w-12 text-center font-extrabold text-base text-slate-900 focus:outline-none">
+              <button type="button" id="qty-plus-btn" class="w-9 h-9 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold flex items-center justify-center transition">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" aria-hidden="true" class="lucide lucide-plus w-4 h-4"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Remind When Left -->
+          <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+            <label class="block text-xs font-bold text-slate-700 mb-2 text-center">Remind When Left</label>
+            <div class="flex items-center justify-between bg-white border border-slate-300 rounded-xl p-1">
+              <button type="button" id="min-minus-btn" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold flex items-center justify-center transition">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="minus" aria-hidden="true" class="lucide lucide-minus w-4 h-4"><path d="M5 12h14"></path></svg>
+              </button>
+              <input type="number" id="item-min" min="0" value="1" required="" class="w-12 text-center font-extrabold text-base text-amber-700 focus:outline-none">
+              <button type="button" id="min-plus-btn" class="w-9 h-9 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold flex items-center justify-center transition">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" aria-hidden="true" class="lucide lucide-plus w-4 h-4"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-500 text-center mt-1.5">Alert at or below this count</p>
+          </div>
+        </div>
+
+        <!-- Note / Brand / Scent -->
+        <div>
+          <label for="item-note" class="block text-xs font-bold text-slate-700 mb-1">
+            Note / Brand / Scent <span class="text-slate-400 font-normal">(Optional)</span>
+          </label>
+          <input type="text" id="item-note" placeholder="e.g., Lavender scent, Kirkland 2-pack, Unscented" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <button type="button" id="delete-item-btn" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs transition flex items-center gap-1.5">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" aria-hidden="true" class="lucide lucide-trash-2 w-4 h-4"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            <span>Delete</span>
+          </button>
+
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" id="cancel-item-modal-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">
+              Cancel
+            </button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition flex items-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check" aria-hidden="true" class="lucide lucide-check w-4 h-4"><path d="M20 6 9 17l-5-5"></path></svg>
+              <span>Save Item</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: HOUSEHOLD SETTINGS & CATEGORY MANAGER                        -->
+  <!-- ===================================================================== -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-fade-in my-auto max-h-[92vh] flex flex-col">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="settings" aria-hidden="true" class="lucide lucide-settings w-5 h-5 text-emerald-400"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          <div>
+            <h3 class="text-base font-bold">Household Settings &amp; Saved Categories</h3>
+            <p class="text-[11px] text-slate-400">All changes save automatically to your browser &amp; cloud sync</p>
+          </div>
+        </div>
+        <button type="button" id="close-settings-modal-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-5 h-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div class="p-6 overflow-y-auto space-y-6">
+        <!-- Section A: Partner Names & Shared Login -->
+        <form id="settings-form" class="space-y-4">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="users" aria-hidden="true" class="lucide lucide-users w-3.5 h-3.5 text-emerald-600"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>
+            <span>Partner Profiles &amp; Shared Household Login</span>
+          </h4>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="setting-p1-name" class="block text-xs font-bold text-slate-700 mb-1">Partner 1 Name</label>
+              <input type="text" id="setting-p1-name" required="" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label for="setting-p2-name" class="block text-xs font-bold text-slate-700 mb-1">Partner 2 Name</label>
+              <input type="text" id="setting-p2-name" required="" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label for="setting-username" class="block text-xs font-bold text-slate-700 mb-1">Shared Household Username</label>
+              <input type="text" id="setting-username" required="" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label for="setting-password" class="block text-xs font-bold text-slate-700 mb-1">Shared Household Password</label>
+              <input type="text" id="setting-password" required="" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="save" aria-hidden="true" class="lucide lucide-save w-3.5 h-3.5"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path><path d="M7 3v4a1 1 0 0 0 1 1h7"></path></svg>
+              <span>Save Partner &amp; Login Settings</span>
+            </button>
+          </div>
+        </form>
+
+        <hr class="border-slate-200">
+
+        <!-- Section B: Phone Notifications & Alerts -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="bell-ring" aria-hidden="true" class="lucide lucide-bell-ring w-3.5 h-3.5 text-amber-500"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M22 8c0-2.3-.8-4.3-2-6"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path><path d="M4 2C2.8 3.7 2 5.7 2 8"></path></svg>
+            <span>Phone Notifications &amp; Low-Stock Alerts</span>
+          </h4>
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold text-slate-800">Instant Low-Stock Alert Banners &amp; Chime</p>
+              <p id="settings-notif-status-text" class="text-[11px] text-slate-500 mt-0.5">
+                Get notified immediately when an item reaches its minimum stock count.
+              </p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="settings-toggle-alerts-btn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="bell" aria-hidden="true" class="lucide lucide-bell w-3.5 h-3.5"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg>
+                <span id="settings-toggle-alerts-label">Enable Alerts</span>
+              </button>
+              <button type="button" id="settings-test-alert-btn" class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold transition flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="volume-2" aria-hidden="true" class="lucide lucide-volume-2 w-3.5 h-3.5"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"></path><path d="M16 9a5 5 0 0 1 0 6"></path><path d="M19.364 18.364a9 9 0 0 0 0-12.728"></path></svg>
+                <span>Send Test Alert</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-slate-200">
+
+        <!-- Section C: Saved Category Manager -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="folder-check" aria-hidden="true" class="lucide lucide-folder-check w-3.5 h-3.5 text-emerald-600"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path><path d="m9 13 2 2 4-4"></path></svg>
+              <span>Saved Categories Manager</span>
+            </h4>
+            <span id="settings-cat-total" class="text-xs font-semibold text-slate-500">0 categories saved</span>
+          </div>
+
+          <!-- Add Category inside Settings -->
+          <form id="settings-add-cat-form" class="flex gap-2">
+            <input type="text" id="settings-new-cat-input" placeholder="Add a new category to save permanently..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5 shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" aria-hidden="true" class="lucide lucide-plus w-3.5 h-3.5"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+              <span>Add &amp; Save</span>
+            </button>
+          </form>
+
+          <!-- List of Saved Categories with Rename & Delete -->
+          <div id="settings-categories-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <hr class="border-slate-200">
+
+        <!-- Section C: Backup, Export & Restore Defaults -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="database" aria-hidden="true" class="lucide lucide-database w-3.5 h-3.5 text-emerald-600"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14a9 3 0 0 0 18 0V5"></path><path d="M3 12a9 3 0 0 0 18 0"></path></svg>
+            <span>Data Backup &amp; Starter Reset</span>
+          </h4>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" id="export-json-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" aria-hidden="true" class="lucide lucide-download w-3.5 h-3.5"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+              <span>Export / Backup Data (JSON)</span>
+            </button>
+
+            <button type="button" id="restore-defaults-btn" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition flex items-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="rotate-ccw" aria-hidden="true" class="lucide lucide-rotate-ccw w-3.5 h-3.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+              <span>Restore Default Starter Items &amp; Categories</span>
+            </button>
+          </div>
+          <div id="restore-confirm-box" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span>Reset all categories and items back to starter defaults?</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="confirm-restore-yes" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold">Yes, Restore</button>
+              <button type="button" id="confirm-restore-no" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 font-semibold">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: INSTALL APP ON PHONE (IPHONE & SAMSUNG/ANDROID)              -->
+  <!-- ===================================================================== -->
+  <div id="install-modal" class="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-fade-in my-auto">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="smartphone" aria-hidden="true" class="lucide lucide-smartphone w-5 h-5 text-emerald-400"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"></rect><path d="M12 18h.01"></path></svg>
+          <div>
+            <h3 class="text-base font-bold">Install HomeSync on Phone</h3>
+            <p class="text-[11px] text-slate-400">Add to your Home Screen like a native app</p>
+          </div>
+        </div>
+        <button type="button" id="close-install-modal-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-5 h-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Native One-Tap Install Button (Shown when Chrome/Android beforeinstallprompt fires) -->
+        <button type="button" id="native-install-trigger-btn" class="hidden w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download-cloud" aria-hidden="true" class="lucide lucide-download-cloud w-4 h-4"><path d="M12 21v-8"></path><path d="M5 16.748A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742"></path><path d="m9 18 3 3 3-3"></path></svg>
+          <span>Install HomeSync App Now</span>
+        </button>
+
+        <!-- Samsung / Android Steps -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <p class="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold">Samsung / Android</span>
+            <span>Add to Home Screen</span>
+          </p>
+          <ol class="text-xs text-slate-600 space-y-1 list-decimal list-inside">
+            <li>Open this page in <strong>Samsung Internet</strong> or <strong>Google Chrome</strong>.</li>
+            <li>Tap <strong>Menu (≡)</strong> or <strong>Three Dots (⋮)</strong>.</li>
+            <li>Tap <strong>Add page to → Home screen</strong> (or <strong>Install app</strong>).</li>
+          </ol>
+        </div>
+
+        <!-- iPhone Safari Steps -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <p class="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[10px] font-bold">iPhone / iPad</span>
+            <span>Safari Home Screen</span>
+          </p>
+          <ol class="text-xs text-slate-600 space-y-1 list-decimal list-inside">
+            <li>Open this page in <strong>Safari</strong>.</li>
+            <li>Tap the <strong>Share</strong> icon (square with upward arrow) at the bottom.</li>
+            <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+          </ol>
+        </div>
+
+        <!-- Mobile Copy Code & Save HTML File Helpers -->
+        <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-2">
+          <p class="text-[11px] font-bold text-amber-950">
+            Using inside Gemini mobile preview? Copy or save the app file to host on a free link (e.g. tiiny.host or Google Sites):
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="copy-app-code-btn" class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="copy" aria-hidden="true" class="lucide lucide-copy w-3.5 h-3.5"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+              <span>Copy App Code</span>
+            </button>
+            <button type="button" id="download-app-html-btn" class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="file-code" aria-hidden="true" class="lucide lucide-file-code w-3.5 h-3.5"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 12.5 8 15l2 2.5"></path><path d="m14 12.5 2 2.5-2 2.5"></path></svg>
+              <span>Save .HTML File</span>
+            </button>
+          </div>
+          <textarea id="clipboard-fallback-box" readonly="" class="hidden w-full h-20 mt-1 p-2 rounded-lg border border-slate-300 text-[10px] font-mono bg-white"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC + NOTIFICATIONS + PWA + LOCALSTORAGE PERSISTENCE    -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 0. PWA MANIFEST & HOME SCREEN ICON GENERATOR
+    // -----------------------------------------------------------------------
+    (function setupPWAManifest() {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#059669"/><path d="M256 112L96 240h48v160h96v-96h32v96h96V240h48L256 112z" fill="#ffffff"/></svg>`;
+        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+        const appleIcon = document.getElementById("apple-touch-icon");
+        if (appleIcon) appleIcon.href = iconUrl;
+
+        const manifest = {
+          name: "HomeSync — Household Inventory",
+          short_name: "HomeSync",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#f8fafc",
+          theme_color: "#0f172a",
+          icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+        };
+        const manifestLink = document.getElementById("pwa-manifest");
+        if (manifestLink) {
+          manifestLink.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+        }
+      } catch (e) {}
+    })();
+
+    // -----------------------------------------------------------------------
+    // 1. DEFAULT STARTER DATA
+    // -----------------------------------------------------------------------
+    const DEFAULT_CATEGORIES = [
+      { id: "cat-cleaning", name: "Cleaning & Laundry" },
+      { id: "cat-kitchen", name: "Kitchen & Pantry" },
+      { id: "cat-bathroom", name: "Bathroom & Personal Care" },
+      { id: "cat-baby", name: "Baby / Kids" },
+      { id: "cat-medicine", name: "Medicine & First Aid" }
+    ];
+
+    const DEFAULT_SETTINGS = {
+      partner1Name: "Husband",
+      partner2Name: "Wife",
+      username: "home",
+      password: "1234",
+      notificationsEnabled: false
+    };
+
+    const DEFAULT_ITEMS = [
+      {
+        id: "item-1",
+        name: "Laundry Detergent Pods",
+        categoryId: "cat-cleaning",
+        quantity: 1,
+        minQuantity: 1,
+        note: "Free & Clear 42-count",
+        updatedBy: "Wife",
+        updatedAt: "Today, 10:15 AM"
+      },
+      {
+        id: "item-2",
+        name: "Dishwasher Tabs",
+        categoryId: "cat-cleaning",
+        quantity: 3,
+        minQuantity: 1,
+        note: "Cascade Platinum",
+        updatedBy: "Husband",
+        updatedAt: "Yesterday"
+      },
+      {
+        id: "item-3",
+        name: "Extra Virgin Olive Oil",
+        categoryId: "cat-kitchen",
+        quantity: 1,
+        minQuantity: 1,
+        note: "Cold pressed 1L bottle",
+        updatedBy: "Husband",
+        updatedAt: "2 days ago"
+      },
+      {
+        id: "item-4",
+        name: "Paper Towels (6-Pack)",
+        categoryId: "cat-kitchen",
+        quantity: 2,
+        minQuantity: 1,
+        note: "Select-A-Size",
+        updatedBy: "Wife",
+        updatedAt: "3 days ago"
+      },
+      {
+        id: "item-5",
+        name: "Toilet Paper (12-Roll)",
+        categoryId: "cat-bathroom",
+        quantity: 1,
+        minQuantity: 1,
+        note: "Ultra Soft",
+        updatedBy: "Husband",
+        updatedAt: "Today, 8:40 AM"
+      },
+      {
+        id: "item-6",
+        name: "Hand Soap Refill",
+        categoryId: "cat-bathroom",
+        quantity: 2,
+        minQuantity: 1,
+        note: "Lavender / Shea",
+        updatedBy: "Wife",
+        updatedAt: "4 days ago"
+      },
+      {
+        id: "item-7",
+        name: "Baby Wipes (3-Pack)",
+        categoryId: "cat-baby",
+        quantity: 4,
+        minQuantity: 2,
+        note: "Fragrance-free sensitive",
+        updatedBy: "Wife",
+        updatedAt: "Yesterday"
+      },
+      {
+        id: "item-8",
+        name: "Ibuprofen / Pain Relief",
+        categoryId: "cat-medicine",
+        quantity: 1,
+        minQuantity: 1,
+        note: "200mg bottle",
+        updatedBy: "Husband",
+        updatedAt: "Last week"
+      }
+    ];
+
+    const LOCAL_STORAGE_KEY = "homesync_household_inventory_v2";
+
+    // -----------------------------------------------------------------------
+    // 2. APPLICATION STATE
+    // -----------------------------------------------------------------------
+    let state = {
+      settings: { ...DEFAULT_SETTINGS },
+      categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+      items: JSON.parse(JSON.stringify(DEFAULT_ITEMS)),
+      session: {
+        isLoggedIn: false,
+        selectedPartnerKey: "partner1", // 'partner1' | 'partner2'
+        activeCategoryFilter: "all",    // 'all' or categoryId
+        statusFilter: "all",            // 'all' | 'low' | 'ok'
+        searchQuery: "",
+        groupByCategory: true
+      }
+    };
+
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("native-install-trigger-btn");
+      if (btn) btn.classList.remove("hidden");
+    });
+
+    // -----------------------------------------------------------------------
+    // 3. PHONE NOTIFICATION BANNER, SOUND CHIME & SYSTEM PUSH ENGINE
+    // -----------------------------------------------------------------------
+    function playNotificationChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.12 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.12);
+          osc.stop(now + idx * 0.12 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function sendPhoneNotification(title, body, forceShow = false) {
+      if (!state.settings.notificationsEnabled && !forceShow) return;
+
+      playNotificationChime();
+
+      // 1. Always show phone-style top notification banner inside the app
+      const host = document.getElementById("phone-alert-banner-host");
+      if (host) {
+        host.innerHTML = `
+          <div class="pointer-events-auto bg-slate-900/95 backdrop-blur text-white rounded-2xl p-3.5 shadow-2xl border border-slate-700 flex items-start gap-3 animate-banner-drop">
+            <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="bell-ring" class="w-5 h-5"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">HomeSync Alert • Now</span>
+                <button type="button" onclick="this.closest('#phone-alert-banner-host').innerHTML=''" class="text-slate-400 hover:text-white text-xs">✕</button>
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-white mt-0.5">${escapeHtml(title)}</p>
+              <p class="text-xs text-slate-300 mt-0.5">${escapeHtml(body)}</p>
+            </div>
+          </div>
+        `;
+        if (window.lucide) window.lucide.createIcons();
+        setTimeout(() => {
+          if (host) host.innerHTML = "";
+        }, 5000);
+      }
+
+      // 2. Also fire OS/Browser Notification banner when permitted
+      try {
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification(title, { body, tag: "homesync-alert" });
+        }
+      } catch (e) {}
+    }
+
+    async function toggleNotifications(explicitState = null) {
+      const nextVal = explicitState !== null ? explicitState : !state.settings.notificationsEnabled;
+      state.settings.notificationsEnabled = nextVal;
+
+      if (nextVal) {
+        try {
+          if ("Notification" in window && Notification.permission === "default") {
+            await Notification.requestPermission();
+          }
+        } catch (e) {}
+        persistState("Phone & low-stock alerts turned ON!");
+        sendPhoneNotification(
+          "HomeSync Alerts Active",
+          "You'll receive instant alerts whenever household supplies run low.",
+          true
+        );
+      } else {
+        persistState("Phone & low-stock alerts turned OFF");
+      }
+      renderAll();
+      renderSettingsNotificationsUI();
+    }
+
+    function renderNotificationsUI() {
+      const enabled = !!state.settings.notificationsEnabled;
+      const btn = document.getElementById("header-alerts-btn");
+      const icon = document.getElementById("header-alerts-icon");
+      const label = document.getElementById("header-alerts-label");
+      if (!btn || !icon || !label) return;
+
+      if (enabled) {
+        btn.className = "px-2.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200/80 text-amber-900 border border-amber-300 transition flex items-center gap-1.5 text-xs font-bold";
+        icon.setAttribute("data-lucide", "bell-ring");
+        icon.className = "w-4 h-4 text-amber-700";
+        label.textContent = "Alerts On";
+      } else {
+        btn.className = "px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200 transition flex items-center gap-1.5 text-xs font-bold";
+        icon.setAttribute("data-lucide", "bell-off");
+        icon.className = "w-4 h-4 text-slate-500";
+        label.textContent = "Alerts Off";
+      }
+    }
+
+    function renderSettingsNotificationsUI() {
+      const enabled = !!state.settings.notificationsEnabled;
+      const btn = document.getElementById("settings-toggle-alerts-btn");
+      const label = document.getElementById("settings-toggle-alerts-label");
+      const statusText = document.getElementById("settings-notif-status-text");
+      if (!btn || !label) return;
+
+      if (enabled) {
+        btn.className = "px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition flex items-center gap-1.5";
+        label.textContent = "Alerts On (Tap to Pause)";
+        if (statusText) statusText.textContent = "Active: You will get an alert banner & chime when stock hits minimum.";
+      } else {
+        btn.className = "px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5";
+        label.textContent = "Enable Alerts";
+        if (statusText) statusText.textContent = "Currently off. Tap Enable Alerts to receive low-stock reminders.";
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. PERSISTENCE ENGINE (LOCALSTORAGE)
+    // -----------------------------------------------------------------------
+    function loadFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.settings) state.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+          if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+            state.categories = parsed.categories;
+          }
+          if (Array.isArray(parsed.items)) {
+            state.items = parsed.items;
+          }
+        }
+        const sessionRaw = sessionStorage.getItem(LOCAL_STORAGE_KEY + "_session");
+        if (sessionRaw) {
+          const s = JSON.parse(sessionRaw);
+          if (s.isLoggedIn) {
+            state.session.isLoggedIn = true;
+            state.session.selectedPartnerKey = s.selectedPartnerKey || "partner1";
+          }
+        }
+      } catch (err) {
+        console.warn("LocalStorage read fallback:", err);
+      }
+    }
+
+    function saveSessionState() {
+      try {
+        sessionStorage.setItem(
+          LOCAL_STORAGE_KEY + "_session",
+          JSON.stringify({
+            isLoggedIn: state.session.isLoggedIn,
+            selectedPartnerKey: state.session.selectedPartnerKey
+          })
+        );
+      } catch (e) {}
+    }
+
+    let saveBadgeTimeout = null;
+    function triggerSavedIndicator(label = "Saved") {
+      const badge = document.getElementById("save-status-badge");
+      const text = document.getElementById("save-status-text");
+      if (!badge || !text) return;
+
+      text.textContent = label;
+      badge.classList.remove("bg-emerald-50", "text-emerald-700", "border-emerald-200");
+      badge.classList.add("bg-emerald-600", "text-white", "border-emerald-600", "scale-105");
+
+      clearTimeout(saveBadgeTimeout);
+      saveBadgeTimeout = setTimeout(() => {
+        badge.classList.remove("bg-emerald-600", "text-white", "border-emerald-600", "scale-105");
+        badge.classList.add("bg-emerald-50", "text-emerald-700", "border-emerald-200");
+        text.textContent = "Saved";
+      }, 1400);
+    }
+
+    function persistState(toastMessage = null) {
+      const payload = {
+        settings: state.settings,
+        categories: state.categories,
+        items: state.items,
+        lastSavedAt: new Date().toISOString()
+      };
+
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        console.warn("LocalStorage write error:", err);
+      }
+
+      triggerSavedIndicator("Saved!");
+      if (toastMessage) showToast(toastMessage);
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. HELPER UTILITIES
+    // -----------------------------------------------------------------------
+    function getActivePartnerName() {
+      return state.session.selectedPartnerKey === "partner2"
+        ? state.settings.partner2Name
+        : state.settings.partner1Name;
+    }
+
+    function formatTimestamp() {
+      const now = new Date();
+      return "Today, " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function getCategoryById(id) {
+      return state.categories.find((c) => c.id === id);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function showToast(message) {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className =
+        "pointer-events-auto bg-slate-900 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2 animate-fade-in";
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.25s ease";
+        setTimeout(() => toast.remove(), 260);
+      }, 2400);
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. CATEGORY CRUD OPERATIONS (WITH IMMEDIATE PERSISTENT SAVING)
+    // -----------------------------------------------------------------------
+    function addCategory(rawName) {
+      const cleanName = rawName.trim();
+      if (!cleanName) return null;
+
+      const existing = state.categories.find(
+        (c) => c.name.toLowerCase() === cleanName.toLowerCase()
+      );
+      if (existing) {
+        showToast(`Category "${existing.name}" already exists`);
+        return existing;
+      }
+
+      const newCat = {
+        id: "cat-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        name: cleanName
+      };
+      state.categories.push(newCat);
+      persistState(`Category "${cleanName}" saved!`);
+      renderAll();
+      return newCat;
+    }
+
+    function renameCategory(catId, newName) {
+      const cleanName = newName.trim();
+      if (!cleanName) return false;
+      const cat = getCategoryById(catId);
+      if (!cat) return false;
+      cat.name = cleanName;
+      persistState(`Renamed category to "${cleanName}"`);
+      renderAll();
+      return true;
+    }
+
+    function deleteCategory(catId) {
+      if (state.categories.length <= 1) {
+        showToast("At least one category must remain.");
+        return;
+      }
+      const cat = getCategoryById(catId);
+      if (!cat) return;
+
+      const fallbackCat = state.categories.find((c) => c.id !== catId);
+      let movedCount = 0;
+      state.items.forEach((item) => {
+        if (item.categoryId === catId) {
+          item.categoryId = fallbackCat.id;
+          movedCount++;
+        }
+      });
+
+      state.categories = state.categories.filter((c) => c.id !== catId);
+      if (state.session.activeCategoryFilter === catId) {
+        state.session.activeCategoryFilter = "all";
+      }
+
+      const msg = movedCount > 0
+        ? `Deleted "${cat.name}" & moved ${movedCount} item(s) to "${fallbackCat.name}"`
+        : `Deleted category "${cat.name}"`;
+      persistState(msg);
+      renderAll();
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. ITEM CRUD & QUANTITY STEPPER OPERATIONS
+    // -----------------------------------------------------------------------
+    function adjustItemQuantity(itemId, delta) {
+      const item = state.items.find((i) => i.id === itemId);
+      if (!item) return;
+
+      const prevQty = Number(item.quantity);
+      const nextQty = Math.max(0, prevQty + delta);
+      if (nextQty === prevQty) return;
+
+      item.quantity = nextQty;
+      item.updatedBy = getActivePartnerName();
+      item.updatedAt = formatTimestamp();
+
+      const actionWord = delta > 0 ? `Restocked ${item.name} (${nextQty})` : `Updated ${item.name} (${nextQty})`;
+      persistState(actionWord);
+
+      // Trigger low-stock alert if item dropped to or below minimum threshold
+      if (delta < 0 && nextQty <= Number(item.minQuantity)) {
+        sendPhoneNotification(
+          `Low Stock: ${item.name}`,
+          `Only ${nextQty} left in house (Alert set at ≤ ${item.minQuantity}). Added to Shopping Reminders!`
+        );
+      }
+
+      renderAll();
+    }
+
+    function saveItemFromModal(e) {
+      e.preventDefault();
+      const id = document.getElementById("item-id").value;
+      const name = document.getElementById("item-name").value.trim();
+      const categoryId = document.getElementById("item-category").value;
+      const quantity = Math.max(0, parseInt(document.getElementById("item-qty").value, 10) || 0);
+      const minQuantity = Math.max(0, parseInt(document.getElementById("item-min").value, 10) || 0);
+      const note = document.getElementById("item-note").value.trim();
+
+      if (!name || !categoryId) return;
+
+      if (id) {
+        const existing = state.items.find((i) => i.id === id);
+        if (existing) {
+          existing.name = name;
+          existing.categoryId = categoryId;
+          existing.quantity = quantity;
+          existing.minQuantity = minQuantity;
+          existing.note = note;
+          existing.updatedBy = getActivePartnerName();
+          existing.updatedAt = formatTimestamp();
+        }
+        persistState(`Updated "${name}"`);
+      } else {
+        const newItem = {
+          id: "item-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          name,
+          categoryId,
+          quantity,
+          minQuantity,
+          note,
+          updatedBy: getActivePartnerName(),
+          updatedAt: formatTimestamp()
+        };
+        state.items.unshift(newItem);
+        persistState(`Added "${name}" to ${getCategoryById(categoryId)?.name || "inventory"}`);
+      }
+
+      if (quantity <= minQuantity) {
+        sendPhoneNotification(
+          `Shopping Reminder: ${name}`,
+          `${quantity} left in house (Remind at ≤ ${minQuantity}).`
+        );
+      }
+
+      closeItemModal();
+      renderAll();
+    }
+
+    function deleteCurrentItem() {
+      const id = document.getElementById("item-id").value;
+      if (!id) return;
+      const item = state.items.find((i) => i.id === id);
+      state.items = state.items.filter((i) => i.id !== id);
+      persistState(`Removed "${item ? item.name : "item"}"`);
+      closeItemModal();
+      renderAll();
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. RENDER FUNCTIONS
+    // -----------------------------------------------------------------------
+    function renderLoginScreen() {
+      const p1 = state.settings.partner1Name;
+      const p2 = state.settings.partner2Name;
+
+      document.getElementById("login-p1-label").textContent = p1;
+      document.getElementById("login-p2-label").textContent = p2;
+      document.getElementById("demo-p1-name").textContent = p1;
+      document.getElementById("demo-p2-name").textContent = p2;
+      document.getElementById("demo-credentials-hint").textContent =
+        `User: ${state.settings.username} | Pass: ${state.settings.password}`;
+
+      const btn1 = document.getElementById("select-partner1-btn");
+      const btn2 = document.getElementById("select-partner2-btn");
+
+      if (state.session.selectedPartnerKey === "partner1") {
+        btn1.className = "partner-select-btn flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 font-semibold text-sm transition-all shadow-sm";
+        btn2.className = "partner-select-btn flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 font-semibold text-sm transition-all";
+      } else {
+        btn2.className = "partner-select-btn flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 font-semibold text-sm transition-all shadow-sm";
+        btn1.className = "partner-select-btn flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 font-semibold text-sm transition-all";
+      }
+    }
+
+    function renderKPIsAndFilters() {
+      const totalItems = state.items.length;
+      const lowItems = state.items.filter((i) => Number(i.quantity) <= Number(i.minQuantity)).length;
+      const okItems = totalItems - lowItems;
+
+      document.getElementById("kpi-total").textContent = totalItems;
+      document.getElementById("kpi-cat-count").textContent = state.categories.length;
+      document.getElementById("kpi-low").textContent = lowItems;
+      document.getElementById("kpi-ok").textContent = okItems;
+      document.getElementById("active-partner-badge").textContent = getActivePartnerName();
+
+      // Highlight active KPI card
+      document.querySelectorAll(".kpi-card").forEach((card) => {
+        const filterVal = card.getAttribute("data-status-filter");
+        card.classList.remove("border-slate-900", "border-amber-500", "border-emerald-500", "border-transparent");
+        if (filterVal === state.session.statusFilter) {
+          if (filterVal === "all") card.classList.add("border-slate-900");
+          if (filterVal === "low") card.classList.add("border-amber-500");
+          if (filterVal === "ok") card.classList.add("border-emerald-500");
+        } else {
+          card.classList.add("border-transparent");
+        }
+      });
+
+      // Highlight active status filter pill
+      document.querySelectorAll(".status-pill").forEach((pill) => {
+        const filterVal = pill.getAttribute("data-status-filter");
+        if (filterVal === state.session.statusFilter) {
+          pill.className = "status-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition";
+        } else {
+          pill.className = "status-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200/70 transition";
+        }
+      });
+
+      // Toggle clear search icon
+      const clearBtn = document.getElementById("clear-search-btn");
+      if (state.session.searchQuery.trim().length > 0) {
+        clearBtn.classList.remove("hidden");
+      } else {
+        clearBtn.classList.add("hidden");
+      }
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById("category-tabs-container");
+      const allActive = state.session.activeCategoryFilter === "all";
+
+      let html = `
+        <button type="button" data-cat-filter="all"
+          class="cat-tab-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+            allActive
+              ? "bg-emerald-600 text-white shadow-sm"
+              : "bg-slate-100 text-slate-700 hover:bg-slate-200/70"
+          }">
+          <span>All Categories</span>
+          <span class="px-1.5 py-0.5 rounded-md text-[10px] ${
+            allActive ? "bg-emerald-700 text-white" : "bg-white text-slate-600"
+          }">${state.items.length}</span>
+        </button>
+      `;
+
+      state.categories.forEach((cat) => {
+        const count = state.items.filter((i) => i.categoryId === cat.id).length;
+        const isActive = state.session.activeCategoryFilter === cat.id;
+        html += `
+          <button type="button" data-cat-filter="${escapeHtml(cat.id)}"
+            class="cat-tab-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+              isActive
+                ? "bg-emerald-600 text-white shadow-sm"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200/70"
+            }">
+            <span>${escapeHtml(cat.name)}</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] ${
+              isActive ? "bg-emerald-700 text-white" : "bg-white text-slate-600"
+            }">${count}</span>
+          </button>
+        `;
+      });
+
+      container.innerHTML = html;
+
+      container.querySelectorAll(".cat-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.session.activeCategoryFilter = btn.getAttribute("data-cat-filter");
+          renderAll();
+        });
+      });
+    }
+
+    function renderRemindersSection() {
+      const section = document.getElementById("reminders-section");
+      const list = document.getElementById("reminders-list");
+      const badge = document.getElementById("reminders-badge-count");
+
+      const lowItems = state.items.filter((item) => {
+        const isLow = Number(item.quantity) <= Number(item.minQuantity);
+        if (!isLow) return false;
+        if (state.session.activeCategoryFilter !== "all" && item.categoryId !== state.session.activeCategoryFilter) {
+          return false;
+        }
+        return true;
+      });
+
+      badge.textContent = `${lowItems.length} to buy`;
+
+      if (lowItems.length === 0) {
+        section.classList.add("hidden");
+        return;
+      }
+
+      section.classList.remove("hidden");
+      list.innerHTML = lowItems
+        .map((item) => {
+          const cat = getCategoryById(item.categoryId);
+          return `
+            <div class="bg-white rounded-xl p-3 border border-amber-200/90 flex items-center justify-between gap-3 shadow-2xs">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-bold text-sm text-slate-900 truncate">${escapeHtml(item.name)}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                    ${escapeHtml(cat ? cat.name : "Uncategorized")}
+                  </span>
+                </div>
+                <p class="text-xs text-amber-800 mt-0.5">
+                  Left in house: <strong class="font-extrabold">${item.quantity}</strong> (Remind at ≤ ${item.minQuantity})
+                  ${item.note ? ` • <span class="text-slate-500">${escapeHtml(item.note)}</span>` : ""}
+                </p>
+              </div>
+              <button type="button" data-restock-id="${escapeHtml(item.id)}"
+                class="restock-quick-btn shrink-0 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-xs transition flex items-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>+1 Bought</span>
+              </button>
+            </div>
+          `;
+        })
+        .join("");
+
+      list.querySelectorAll(".restock-quick-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          adjustItemQuantity(btn.getAttribute("data-restock-id"), 1);
+        });
+      });
+    }
+
+    function renderItemCard(item, showCategoryBadge = false) {
+      const isLow = Number(item.quantity) <= Number(item.minQuantity);
+      const cat = getCategoryById(item.categoryId);
+
+      return `
+        <div class="bg-white rounded-2xl p-4 border ${
+          isLow ? "border-amber-300/90 bg-amber-50/15" : "border-slate-200/90"
+        } shadow-2xs hover:shadow-sm transition flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+          <!-- Left Info -->
+          <div class="space-y-1 min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h4 class="font-bold text-sm sm:text-base text-slate-900">${escapeHtml(item.name)}</h4>
+              ${
+                isLow
+                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                      🔔 Low Stock
+                    </span>`
+                  : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      ✅ In Stock
+                    </span>`
+              }
+              ${
+                showCategoryBadge && cat
+                  ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">${escapeHtml(cat.name)}</span>`
+                  : ""
+              }
+            </div>
+
+            ${
+              item.note
+                ? `<p class="text-xs text-slate-600 flex items-center gap-1.5">
+                    <i data-lucide="tag" class="w-3 h-3 text-slate-400 shrink-0"></i>
+                    <span>${escapeHtml(item.note)}</span>
+                  </p>`
+                : ""
+            }
+
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400 pt-0.5">
+              <span>Remind when left: <strong class="text-slate-600">${item.minQuantity}</strong></span>
+              <span>•</span>
+              <span>Updated by <strong class="text-slate-600">${escapeHtml(item.updatedBy || "Partner")}</strong> (${escapeHtml(item.updatedAt || "Recently")})</span>
+            </div>
+          </div>
+
+          <!-- Right Quantity Stepper & Edit Action -->
+          <div class="flex items-center justify-between sm:justify-end gap-2.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+            <!-- Quantity Stepper -->
+            <div class="flex items-center bg-slate-100 border border-slate-200 rounded-xl p-1">
+              <button type="button" data-qty-delta="-1" data-item-id="${escapeHtml(item.id)}"
+                class="qty-step-btn w-8 h-8 rounded-lg bg-white hover:bg-slate-50 active:scale-95 text-slate-700 font-bold flex items-center justify-center shadow-2xs transition"
+                title="Decrease Quantity">
+                <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+              </button>
+              <div class="px-3 text-center min-w-[3.2rem]">
+                <span class="block text-sm font-extrabold ${isLow ? "text-amber-700" : "text-slate-900"}">${item.quantity}</span>
+                <span class="block text-[9px] uppercase tracking-wider text-slate-400 font-semibold -mt-0.5">in house</span>
+              </div>
+              <button type="button" data-qty-delta="1" data-item-id="${escapeHtml(item.id)}"
+                class="qty-step-btn w-8 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold flex items-center justify-center shadow-2xs transition"
+                title="Increase Quantity">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <!-- Edit Item Button -->
+            <button type="button" data-edit-id="${escapeHtml(item.id)}"
+              class="edit-item-btn p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+              title="Edit Item">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInventoryList() {
+      const container = document.getElementById("inventory-container");
+      const query = state.session.searchQuery.trim().toLowerCase();
+
+      // Filter items by status & search query
+      const filteredItems = state.items.filter((item) => {
+        const isLow = Number(item.quantity) <= Number(item.minQuantity);
+        if (state.session.statusFilter === "low" && !isLow) return false;
+        if (state.session.statusFilter === "ok" && isLow) return false;
+
+        if (state.session.activeCategoryFilter !== "all" && item.categoryId !== state.session.activeCategoryFilter) {
+          return false;
+        }
+
+        if (query) {
+          const catName = (getCategoryById(item.categoryId)?.name || "").toLowerCase();
+          const matchName = item.name.toLowerCase().includes(query);
+          const matchNote = (item.note || "").toLowerCase().includes(query);
+          const matchCat = catName.includes(query);
+          if (!matchName && !matchNote && !matchCat) return false;
+        }
+        return true;
+      });
+
+      // Flat ungrouped view
+      if (!state.session.groupByCategory) {
+        if (filteredItems.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
+              <p class="text-sm font-bold text-slate-700">No matching household items found</p>
+              <p class="text-xs text-slate-500">Try clearing your filters or add a new item above.</p>
+            </div>
+          `;
+          return;
+        }
+        container.innerHTML = `
+          <div class="space-y-2.5">
+            ${filteredItems.map((item) => renderItemCard(item, true)).join("")}
+          </div>
+        `;
+        attachInventoryCardListeners(container);
+        return;
+      }
+
+      // Grouped by Saved Categories view (Always preserves empty categories when no search/status filter hides them!)
+      const categoriesToShow =
+        state.session.activeCategoryFilter === "all"
+          ? state.categories
+          : state.categories.filter((c) => c.id === state.session.activeCategoryFilter);
+
+      let html = "";
+      categoriesToShow.forEach((cat) => {
+        const catItems = filteredItems.filter((i) => i.categoryId === cat.id);
+
+        // If user is actively searching or filtering by Low/In-Stock, hide categories with 0 matches
+        if ((query || state.session.statusFilter !== "all") && catItems.length === 0) {
+          return;
+        }
+
+        html += `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between px-1">
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-800">${escapeHtml(cat.name)}</h3>
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-200/80 text-slate-700">
+                  ${catItems.length}
+                </span>
+              </div>
+              <button type="button" data-quick-add-cat="${escapeHtml(cat.id)}"
+                class="quick-add-in-cat-btn text-xs font-bold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-emerald-50 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Add to ${escapeHtml(cat.name)}</span>
+              </button>
+            </div>
+
+            ${
+              catItems.length > 0
+                ? `<div class="space-y-2.5">${catItems.map((item) => renderItemCard(item, false)).join("")}</div>`
+                : `<div class="bg-white/80 border border-dashed border-slate-300 rounded-2xl p-5 text-center flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="text-left">
+                      <p class="text-xs font-bold text-slate-700">Category "${escapeHtml(cat.name)}" is saved and ready!</p>
+                      <p class="text-[11px] text-slate-500">No items added here yet. Empty categories stay saved automatically.</p>
+                    </div>
+                    <button type="button" data-quick-add-cat="${escapeHtml(cat.id)}"
+                      class="quick-add-in-cat-btn shrink-0 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition inline-flex items-center gap-1.5">
+                      <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                      <span>Add First Item</span>
+                    </button>
+                  </div>`
+            }
+          </div>
+        `;
+      });
+
+      if (!html) {
+        html = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
+            <p class="text-sm font-bold text-slate-700">No items match your current filter</p>
+            <p class="text-xs text-slate-500">Switch back to "Everything" or clear your search query.</p>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+      attachInventoryCardListeners(container);
+    }
+
+    function attachInventoryCardListeners(container) {
+      container.querySelectorAll(".qty-step-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const itemId = btn.getAttribute("data-item-id");
+          const delta = parseInt(btn.getAttribute("data-qty-delta"), 10);
+          adjustItemQuantity(itemId, delta);
+        });
+      });
+
+      container.querySelectorAll(".edit-item-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openItemModal(btn.getAttribute("data-edit-id"));
+        });
+      });
+
+      container.querySelectorAll(".quick-add-in-cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openItemModal(null, btn.getAttribute("data-quick-add-cat"));
+        });
+      });
+    }
+
+    function renderSettingsCategoriesList() {
+      const list = document.getElementById("settings-categories-list");
+      const totalBadge = document.getElementById("settings-cat-total");
+      totalBadge.textContent = `${state.categories.length} saved`;
+
+      list.innerHTML = state.categories
+        .map((cat) => {
+          const count = state.items.filter((i) => i.categoryId === cat.id).length;
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex items-center gap-2 flex-1 min-w-0">
+                <input type="text" value="${escapeHtml(cat.name)}" data-rename-cat-id="${escapeHtml(cat.id)}"
+                  class="rename-cat-input flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <span class="text-[11px] font-semibold text-slate-500 shrink-0">${count} item${count === 1 ? "" : "s"}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-save-rename-id="${escapeHtml(cat.id)}"
+                  class="save-rename-btn px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">
+                  Save
+                </button>
+                <button type="button" data-delete-cat-id="${escapeHtml(cat.id)}"
+                  class="delete-cat-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                  title="Delete Category">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      list.querySelectorAll(".save-rename-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const catId = btn.getAttribute("data-save-rename-id");
+          const input = list.querySelector(`input[data-rename-cat-id="${catId}"]`);
+          if (input) {
+            renameCategory(catId, input.value);
+            renderSettingsCategoriesList();
+          }
+        });
+      });
+
+      list.querySelectorAll(".delete-cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const catId = btn.getAttribute("data-delete-cat-id");
+          deleteCategory(catId);
+          renderSettingsCategoriesList();
+        });
+      });
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderAll() {
+      const loginScreen = document.getElementById("login-screen");
+      const dashboardScreen = document.getElementById("dashboard-screen");
+
+      if (!state.session.isLoggedIn) {
+        loginScreen.classList.remove("hidden");
+        dashboardScreen.classList.add("hidden");
+        renderLoginScreen();
+      } else {
+        loginScreen.classList.add("hidden");
+        dashboardScreen.classList.remove("hidden");
+        renderNotificationsUI();
+        renderKPIsAndFilters();
+        renderCategoryTabs();
+        renderRemindersSection();
+        renderInventoryList();
+      }
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. MODAL CONTROLLERS
+    // -----------------------------------------------------------------------
+    function populateModalCategorySelect(selectedCatId = null) {
+      const select = document.getElementById("item-category");
+      select.innerHTML = state.categories
+        .map(
+          (c) =>
+            `<option value="${escapeHtml(c.id)}" ${c.id === selectedCatId ? "selected" : ""}>${escapeHtml(c.name)}</option>`
+        )
+        .join("");
+    }
+
+    function openItemModal(itemId = null, preselectedCatId = null) {
+      const modal = document.getElementById("item-modal");
+      const title = document.getElementById("item-modal-title");
+      const deleteBtn = document.getElementById("delete-item-btn");
+      const newCatBox = document.getElementById("modal-new-cat-box");
+
+      newCatBox.classList.add("hidden");
+      document.getElementById("modal-new-cat-input").value = "";
+
+      if (itemId) {
+        const item = state.items.find((i) => i.id === itemId);
+        if (!item) return;
+        title.textContent = "Edit Household Item";
+        document.getElementById("item-id").value = item.id;
+        document.getElementById("item-name").value = item.name;
+        populateModalCategorySelect(item.categoryId);
+        document.getElementById("item-qty").value = item.quantity;
+        document.getElementById("item-min").value = item.minQuantity;
+        document.getElementById("item-note").value = item.note || "";
+        deleteBtn.classList.remove("hidden");
+      } else {
+        title.textContent = "Add Household Item";
+        document.getElementById("item-id").value = "";
+        document.getElementById("item-name").value = "";
+        const defaultCat =
+          preselectedCatId ||
+          (state.session.activeCategoryFilter !== "all"
+            ? state.session.activeCategoryFilter
+            : state.categories[0]?.id);
+        populateModalCategorySelect(defaultCat);
+        document.getElementById("item-qty").value = 1;
+        document.getElementById("item-min").value = 1;
+        document.getElementById("item-note").value = "";
+        deleteBtn.classList.add("hidden");
+      }
+
+      modal.classList.remove("hidden");
+      if (window.lucide) window.lucide.createIcons();
+      setTimeout(() => document.getElementById("item-name").focus(), 50);
+    }
+
+    function closeItemModal() {
+      document.getElementById("item-modal").classList.add("hidden");
+    }
+
+    function openSettingsModal() {
+      document.getElementById("setting-p1-name").value = state.settings.partner1Name;
+      document.getElementById("setting-p2-name").value = state.settings.partner2Name;
+      document.getElementById("setting-username").value = state.settings.username;
+      document.getElementById("setting-password").value = state.settings.password;
+      document.getElementById("restore-confirm-box").classList.add("hidden");
+      renderSettingsNotificationsUI();
+      renderSettingsCategoriesList();
+      document.getElementById("settings-modal").classList.remove("hidden");
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("settings-modal").classList.add("hidden");
+    }
+
+    function openInstallModal() {
+      document.getElementById("clipboard-fallback-box").classList.add("hidden");
+      document.getElementById("install-modal").classList.remove("hidden");
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeInstallModal() {
+      document.getElementById("install-modal").classList.add("hidden");
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. EVENT LISTENERS SETUP
+    // -----------------------------------------------------------------------
+    function setupEventListeners() {
+      // Install App Modals & Triggers
+      document.getElementById("login-install-app-btn").addEventListener("click", openInstallModal);
+      document.getElementById("header-install-app-btn").addEventListener("click", openInstallModal);
+      document.getElementById("close-install-modal-btn").addEventListener("click", closeInstallModal);
+
+      document.getElementById("native-install-trigger-btn").addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        document.getElementById("native-install-trigger-btn").classList.add("hidden");
+        closeInstallModal();
+      });
+
+      document.getElementById("copy-app-code-btn").addEventListener("click", () => {
+        const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const fallbackBox = document.getElementById("clipboard-fallback-box");
+        fallbackBox.value = fullHtml;
+        fallbackBox.classList.remove("hidden");
+        fallbackBox.select();
+        try {
+          document.execCommand("copy");
+          showToast("Full app HTML copied to clipboard!");
+        } catch (e) {
+          showToast("Select and copy the code in the box below.");
+        }
+      });
+
+      document.getElementById("download-app-html-btn").addEventListener("click", () => {
+        const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const blob = new Blob([fullHtml], { type: "text/html" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "HomeSync-App.html";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Downloading HomeSync-App.html...");
+      });
+
+      // Header & Settings Notifications Controls
+      document.getElementById("header-alerts-btn").addEventListener("click", () => toggleNotifications());
+      document.getElementById("settings-toggle-alerts-btn").addEventListener("click", () => toggleNotifications());
+      document.getElementById("settings-test-alert-btn").addEventListener("click", () => {
+        sendPhoneNotification(
+          "Test Phone Alert — HomeSync",
+          "Laundry Detergent Pods is low (1 left in house)!",
+          true
+        );
+      });
+
+      // Partner toggle on Login Screen
+      document.getElementById("select-partner1-btn").addEventListener("click", () => {
+        state.session.selectedPartnerKey = "partner1";
+        renderLoginScreen();
+      });
+      document.getElementById("select-partner2-btn").addEventListener("click", () => {
+        state.session.selectedPartnerKey = "partner2";
+        renderLoginScreen();
+      });
+
+      // Login Form Submit
+      document.getElementById("login-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const u = document.getElementById("login-username").value.trim();
+        const p = document.getElementById("login-password").value.trim();
+        const errBox = document.getElementById("login-error");
+
+        if (u.toLowerCase() === state.settings.username.toLowerCase() && p === state.settings.password) {
+          errBox.classList.add("hidden");
+          state.session.isLoggedIn = true;
+          saveSessionState();
+          renderAll();
+          showToast(`Welcome back, ${getActivePartnerName()}!`);
+        } else {
+          errBox.classList.remove("hidden");
+        }
+      });
+
+      // Quick Demo Access Buttons
+      document.getElementById("demo-p1-btn").addEventListener("click", () => {
+        state.session.selectedPartnerKey = "partner1";
+        state.session.isLoggedIn = true;
+        saveSessionState();
+        renderAll();
+        showToast(`Signed in as ${state.settings.partner1Name}`);
+      });
+
+      document.getElementById("demo-p2-btn").addEventListener("click", () => {
+        state.session.selectedPartnerKey = "partner2";
+        state.session.isLoggedIn = true;
+        saveSessionState();
+        renderAll();
+        showToast(`Signed in as ${state.settings.partner2Name}`);
+      });
+
+      // Switch Partner in Header
+      document.getElementById("switch-partner-btn").addEventListener("click", () => {
+        state.session.selectedPartnerKey =
+          state.session.selectedPartnerKey === "partner1" ? "partner2" : "partner1";
+        saveSessionState();
+        renderAll();
+        showToast(`Switched active partner to ${getActivePartnerName()}`);
+      });
+
+      // Sign Out
+      document.getElementById("logout-btn").addEventListener("click", () => {
+        state.session.isLoggedIn = false;
+        saveSessionState();
+        renderAll();
+      });
+
+      // KPI Cards & Status Filter Pills
+      document.querySelectorAll("[data-status-filter]").forEach((el) => {
+        el.addEventListener("click", () => {
+          state.session.statusFilter = el.getAttribute("data-status-filter");
+          renderAll();
+        });
+      });
+
+      // Search Input
+      const searchInput = document.getElementById("search-input");
+      searchInput.addEventListener("input", () => {
+        state.session.searchQuery = searchInput.value;
+        renderAll();
+      });
+      document.getElementById("clear-search-btn").addEventListener("click", () => {
+        searchInput.value = "";
+        state.session.searchQuery = "";
+        renderAll();
+      });
+
+      // Group by Category Toggle
+      document.getElementById("group-by-category-toggle").addEventListener("change", (e) => {
+        state.session.groupByCategory = e.target.checked;
+        renderInventoryList();
+        if (window.lucide) window.lucide.createIcons();
+      });
+
+      // Inline "+ New Category" Bar in Dashboard
+      const inlineCatForm = document.getElementById("inline-add-category-form");
+      const inlineCatInput = document.getElementById("inline-new-category-input");
+      document.getElementById("toggle-inline-cat-btn").addEventListener("click", () => {
+        inlineCatForm.classList.toggle("hidden");
+        if (!inlineCatForm.classList.contains("hidden")) {
+          inlineCatInput.focus();
+        }
+      });
+      document.getElementById("cancel-inline-cat-btn").addEventListener("click", () => {
+        inlineCatForm.classList.add("hidden");
+        inlineCatInput.value = "";
+      });
+      inlineCatForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const created = addCategory(inlineCatInput.value);
+        if (created) {
+          inlineCatInput.value = "";
+          inlineCatForm.classList.add("hidden");
+          state.session.activeCategoryFilter = created.id;
+          renderAll();
+        }
+      });
+
+      // Manage Categories Shortcut
+      document.getElementById("manage-categories-shortcut-btn").addEventListener("click", openSettingsModal);
+
+      // Add Item Button & Modal Controls
+      document.getElementById("open-add-item-btn").addEventListener("click", () => openItemModal(null));
+      document.getElementById("close-item-modal-btn").addEventListener("click", closeItemModal);
+      document.getElementById("cancel-item-modal-btn").addEventListener("click", closeItemModal);
+      document.getElementById("item-form").addEventListener("submit", saveItemFromModal);
+      document.getElementById("delete-item-btn").addEventListener("click", deleteCurrentItem);
+
+      // Item Modal Steppers
+      document.getElementById("qty-minus-btn").addEventListener("click", () => {
+        const inp = document.getElementById("item-qty");
+        inp.value = Math.max(0, (parseInt(inp.value, 10) || 0) - 1);
+      });
+      document.getElementById("qty-plus-btn").addEventListener("click", () => {
+        const inp = document.getElementById("item-qty");
+        inp.value = (parseInt(inp.value, 10) || 0) + 1;
+      });
+      document.getElementById("min-minus-btn").addEventListener("click", () => {
+        const inp = document.getElementById("item-min");
+        inp.value = Math.max(0, (parseInt(inp.value, 10) || 0) - 1);
+      });
+      document.getElementById("min-plus-btn").addEventListener("click", () => {
+        const inp = document.getElementById("item-min");
+        inp.value = (parseInt(inp.value, 10) || 0) + 1;
+      });
+
+      // Item Modal Inline "+ New Category"
+      document.getElementById("modal-toggle-new-cat-btn").addEventListener("click", () => {
+        const box = document.getElementById("modal-new-cat-box");
+        box.classList.toggle("hidden");
+        if (!box.classList.contains("hidden")) {
+          document.getElementById("modal-new-cat-input").focus();
+        }
+      });
+      document.getElementById("modal-add-cat-btn").addEventListener("click", () => {
+        const input = document.getElementById("modal-new-cat-input");
+        const created = addCategory(input.value);
+        if (created) {
+          populateModalCategorySelect(created.id);
+          input.value = "";
+          document.getElementById("modal-new-cat-box").classList.add("hidden");
+        }
+      });
+
+      // Settings Modal Controls
+      document.getElementById("open-settings-btn").addEventListener("click", openSettingsModal);
+      document.getElementById("close-settings-modal-btn").addEventListener("click", closeSettingsModal);
+
+      document.getElementById("settings-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const p1 = document.getElementById("setting-p1-name").value.trim() || "Husband";
+        const p2 = document.getElementById("setting-p2-name").value.trim() || "Wife";
+        const user = document.getElementById("setting-username").value.trim() || "home";
+        const pass = document.getElementById("setting-password").value.trim() || "1234";
+
+        state.settings = {
+          ...state.settings,
+          partner1Name: p1,
+          partner2Name: p2,
+          username: user,
+          password: pass
+        };
+        persistState("Household settings saved!");
+        renderAll();
+      });
+
+      // Settings Add Category Form
+      document.getElementById("settings-add-cat-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("settings-new-cat-input");
+        const created = addCategory(inp.value);
+        if (created) {
+          inp.value = "";
+          renderSettingsCategoriesList();
+        }
+      });
+
+      // Export JSON Backup
+      document.getElementById("export-json-btn").addEventListener("click", () => {
+        const dataStr = JSON.stringify(
+          {
+            app: "HomeSync Household Inventory",
+            exportedAt: new Date().toISOString(),
+            settings: state.settings,
+            categories: state.categories,
+            items: state.items
+          },
+          null,
+          2
+        );
+        const blob = new Blob([dataStr], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `homesync-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Backup JSON downloaded!");
+      });
+
+      // Restore Starter Defaults
+      document.getElementById("restore-defaults-btn").addEventListener("click", () => {
+        document.getElementById("restore-confirm-box").classList.remove("hidden");
+      });
+      document.getElementById("confirm-restore-no").addEventListener("click", () => {
+        document.getElementById("restore-confirm-box").classList.add("hidden");
+      });
+      document.getElementById("confirm-restore-yes").addEventListener("click", () => {
+        state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+        state.items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        state.session.activeCategoryFilter = "all";
+        state.session.statusFilter = "all";
+        document.getElementById("restore-confirm-box").classList.add("hidden");
+        persistState("Restored default starter categories & items!");
+        renderSettingsCategoriesList();
+        renderAll();
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. INITIALIZE APP
+    // -----------------------------------------------------------------------
+    // 11. INITIALIZE APP
+    // -----------------------------------------------------------------------
+    // 11. INITIALIZE APP & WEB PAGE NOTIFICATION SYNC
+    // -----------------------------------------------------------------------
+    function checkLowStockSummaryOnVisit() {
+      if (!state.settings.notificationsEnabled || !state.session.isLoggedIn) return;
+      const lowItems = state.items.filter((i) => Number(i.quantity) <= Number(i.minQuantity));
+      if (lowItems.length > 0) {
+        const names = lowItems.slice(0, 3).map((i) => i.name).join(", ");
+        const extra = lowItems.length > 3 ? ` +${lowItems.length - 3} more` : "";
+        sendPhoneNotification(
+          `${lowItems.length} Household Item${lowItems.length === 1 ? "" : "s"} Low`,
+          `Need to buy: ${names}${extra}`
+        );
+      }
+    }
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === LOCAL_STORAGE_KEY && e.newValue) {
+        loadFromLocalStorage();
+        renderAll();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        loadFromLocalStorage();
+        renderAll();
+        checkLowStockSummaryOnVisit();
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadFromLocalStorage();
+      setupEventListeners();
+      renderAll();
+      setTimeout(checkLowStockSummaryOnVisit, 600);
+    });
+  </script>
+
+<script async="" src="/.netlify/scripts/hud?variant=owner-private" data-nf-variant="owner-private" data-netlify-site-id="7e361096-1334-4c70-a54c-30ebaf46f27c" data-app-host="app.netlify.com"></script>
+<iframe id="nl-hud-frame" title="Netlify" srcdoc="&lt;!doctype html&gt;&lt;html class=&quot;nl-narrow&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;style&gt;
+    :root{--nl-vw:414px;--nl-vh:852px}
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:transparent;overflow:hidden}
+    body{display:flex;align-items:flex-end;justify-content:flex-end;height:100vh;
+      padding:8px 18px 18px 8px;
+      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#f4f9f9;-webkit-font-smoothing:antialiased}
+    .nl-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:10px;width:max-content;max-width:calc(var(--nl-vw,100vw) - 26px)}
+    button{font-family:inherit;cursor:pointer}
+    :focus-visible{outline:2px solid #32e6e2;outline-offset:2px;border-radius:6px}
+    .nl-icon-btn{position:relative;flex:none;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid transparent;background:transparent;color:#d5e3e6;transition:background .15s ease,color .15s ease}
+    .nl-icon-btn:hover{background:rgba(255,255,255,0.08);color:#f4f9f9}
+    .nl-tap::after{content:&quot;&quot;;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+      width:max(100%,44px);height:max(100%,44px)}
+    @keyframes nl-rise{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+    @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+  
+      .nl-popover{display:none;width:min(320px,calc(var(--nl-vw,100vw) - 26px));max-height:calc(var(--nl-vh,100vh) - 90px);overflow-y:auto;background:linear-gradient(180deg,#132832 0%,#0e1e25 100%);border:1px solid rgba(255,255,255,0.09);border-radius:18px;transform-origin:bottom right;animation:nl-rise .28s cubic-bezier(.34,1.4,.4,1) both}
+      .nl-popover.open{display:block}
+      .nl-popover-head{display:flex;align-items:center;gap:9px;padding:13px 12px 5px 16px}
+      .nl-popover-icon{display:inline-flex;color:#32e6e2}
+      .nl-popover-title{flex:1;font-size:13.5px;font-weight:700;letter-spacing:-0.01em;color:#f4f9f9}
+      .nl-popover-body{padding:0 16px 12px}
+      .nl-task{display:flex;align-items:center;gap:10px;padding:11px 0}
+      .nl-task+.nl-task{border-top:1px solid rgba(255,255,255,0.06)}
+      .nl-task-meta{flex:1;min-width:0}
+      .nl-task-title{font-size:13.5px;font-weight:650;color:#f4f9f9}
+      .nl-task-desc{font-size:11.5px;color:#a9bdc2}
+      .nl-task-run{flex:none;display:inline-flex;align-items:center;gap:6px;text-decoration:none;border:1px solid rgba(50,230,226,0.35);background:transparent;color:#32e6e2;font-size:12px;font-weight:700;border-radius:999px;padding:6px 13px;transition:background .15s ease,transform .15s cubic-bezier(.34,1.4,.4,1)}
+      .nl-task-run:hover{background:rgba(5,189,186,0.12);transform:translateY(-1px)}
+      .nl-bar,.nl-mini{-webkit-user-select:none;user-select:none}
+      .nl-bar{display:flex;align-items:center;gap:2px;white-space:nowrap;border:1px solid rgba(255,255,255,0.09);background:linear-gradient(180deg,#142b34,#0e1e25);border-radius:999px;padding:7px 8px 7px 14px;color:#f4f9f9}
+      .nl-logo{flex:none;margin-right:8px;display:inline-flex}
+      .nl-status{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:0.01em;color:#fbbf24;padding:6px 5px;border-radius:8px;transition:background .15s ease}
+      .nl-status:hover,.nl-status[aria-expanded='true']{background:rgba(251,191,36,0.12)}
+      .nl-tip{display:none;align-self:flex-start;width:min(300px,calc(var(--nl-vw,100vw) - 26px));background:linear-gradient(180deg,#132832 0%,#0e1e25 100%);border:1px solid rgba(255,255,255,0.09);border-radius:14px;padding:12px 14px;font-size:12px;line-height:1.5;color:#d5e3e6;animation:nl-rise .2s cubic-bezier(.34,1.4,.4,1) both}
+      .nl-tip.open{display:block}
+      .nl-tip a{display:flex;width:fit-content;align-items:center;gap:4px;margin-top:8px;color:#32e6e2;text-decoration:none;font-weight:650}
+      .nl-tip a:hover{text-decoration:underline}
+      .nl-sep{width:1px;height:18px;background:rgba(255,255,255,0.09);margin:0 10px 0 12px;flex:none}
+      .nl-btn{display:inline-flex;align-items:center;gap:7px;text-decoration:none;border:0;background:transparent;color:#d5e3e6;font-family:inherit;font-size:13px;font-weight:600;padding:8px 12px;border-radius:999px;transition:background .15s ease,color .15s ease}
+      .nl-btn svg{color:#32e6e2}
+      .nl-btn:hover{background:rgba(255,255,255,0.07);color:#f4f9f9}
+      .nl-btn[aria-expanded='true']{background:rgba(255,255,255,0.1);color:#f4f9f9}
+      .nl-publish{display:inline-flex;align-items:center;gap:7px;text-decoration:none;margin-left:6px;background:#05bdba;color:#02191b;font-size:13px;font-weight:700;padding:8px 15px;border-radius:999px;transition:background .15s ease,transform .15s cubic-bezier(.34,1.4,.4,1)}
+      .nl-publish:hover{background:#32e6e2;transform:translateY(-1px)}
+      .nl-min{margin-left:6px}
+
+      /* ——— Minimized ——— */
+      .nl-bar,.nl-mini{min-height:52px}
+      .nl-mini{display:none;align-items:center;gap:2px;border:1px solid rgba(255,255,255,0.09);background:linear-gradient(180deg,#142b34,#0e1e25);border-radius:999px;padding:5px 5px 5px 13px;cursor:pointer}
+      .nl-mini-state .nl-mini{display:flex}
+      .nl-mini-state .nl-bar,.nl-mini-state .nl-popover,.nl-mini-state .nl-tip{display:none}
+      .nl-mini-brand{display:inline-flex;align-items:center;gap:7px;padding-right:8px}
+      .nl-mini-lock{display:inline-flex;color:#fbbf24}
+
+      /* ——— Narrow layout ——— */
+      .nl-narrow .nl-shrinks{position:absolute;width:1px;height:1px;overflow:hidden;
+        clip-path:inset(50%);white-space:nowrap}
+      .nl-narrow .nl-status{gap:0}
+      .nl-narrow .nl-bar{padding:6px 6px 6px 10px}
+      .nl-narrow .nl-logo{margin-right:6px}
+      .nl-narrow .nl-sep{margin:0 6px 0 8px}
+      .nl-narrow .nl-btn{padding:8px 9px}
+      .nl-narrow .nl-publish{margin-left:4px;padding:8px 11px}
+    &lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+      &lt;div class=&quot;nl-wrap&quot;&gt;
+        &lt;section class=&quot;nl-popover&quot; id=&quot;nl-pop&quot; aria-label=&quot;Pre-launch tools&quot;&gt;
+          &lt;div class=&quot;nl-popover-head&quot;&gt;
+            &lt;span class=&quot;nl-popover-icon&quot;&gt;&lt;svg width=&quot;15&quot; height=&quot;15&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;currentColor&quot; aria-hidden=&quot;true&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M7.98407 9.625L8.58935 11.0952C8.62792 11.1889 8.71922 11.25 8.82053 11.25H9.77587C9.88268 11.25 9.95527 11.1415 9.91454 11.0428L7.3828 4.90468C7.3442 4.81107 7.25294 4.75 7.15169 4.75H6.34295C6.24163 4.75 6.15033 4.81115 6.11177 4.90484L3.58524 11.0429C3.54461 11.1416 3.61719 11.25 3.72395 11.25H4.67399C4.7753 11.25 4.86659 11.1889 4.90516 11.0952L5.51045 9.625H7.98407ZM7.46943 8.375L6.74726 6.62092L6.02508 8.375H7.46943Z&quot;/&gt;&lt;path d=&quot;M10.75 11.25C10.6119 11.25 10.5 11.1381 10.5 11V5C10.5 4.86193 10.6119 4.75 10.75 4.75H11.5C11.6381 4.75 11.75 4.86193 11.75 5V11C11.75 11.1381 11.6381 11.25 11.5 11.25H10.75Z&quot;/&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M0 5.5C0 2.73858 2.23858 0.5 5 0.5H11C13.7614 0.5 16 2.73858 16 5.5V10.5C16 13.2614 13.7614 15.5 11 15.5H5C2.23858 15.5 0 13.2614 0 10.5V5.5ZM5 1.75H11C13.0711 1.75 14.75 3.42893 14.75 5.5V10.5C14.75 12.5711 13.0711 14.25 11 14.25H5C2.92893 14.25 1.25 12.5711 1.25 10.5V5.5C1.25 3.42893 2.92893 1.75 5 1.75Z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+            &lt;span class=&quot;nl-popover-title&quot;&gt;Pre-launch tools&lt;/span&gt;
+            &lt;button type=&quot;button&quot; class=&quot;nl-icon-btn nl-tap&quot; id=&quot;nl-pop-close&quot; aria-label=&quot;Close&quot;&gt;&lt;svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.9&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;nl-popover-body&quot;&gt;
+            
+      &lt;div class=&quot;nl-task&quot;&gt;
+        &lt;div class=&quot;nl-task-meta&quot;&gt;&lt;div class=&quot;nl-task-title&quot;&gt;SEO / GEO audit&lt;/div&gt;&lt;div class=&quot;nl-task-desc&quot;&gt;Check that Google and AI assistants can find and read your site.&lt;/div&gt;&lt;/div&gt;
+        &lt;a class=&quot;nl-task-run&quot; href=&quot;https://app.netlify.com/projects/7e361096-1334-4c70-a54c-30ebaf46f27c/overview?promptTemplate=d7bd9353-a6a3-442d-86f0-9b15488f68c3&amp;from_hud=private&amp;hud_action=ar_task&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;currentColor&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5.68 9.925 4.607 8.85l-.013-.379 1.1-1.1.38.012 1.075 1.075.012.379-1.1 1.1zM9.96 9.925 8.886 8.85l-.013-.379 1.1-1.1.38.012 1.075 1.075.012.379-1.1 1.1z&quot;/&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M9.005 2.52v1.296h2.657a3.19 3.19 0 0 1 3.191 3.192v3.356a3.19 3.19 0 0 1-3.191 3.191H4.338a3.19 3.19 0 0 1-3.191-3.19V7.007a3.19 3.19 0 0 1 3.191-3.192h2.836V2.52l.229-.245h1.373zM4.338 5.316c-.934 0-1.691.758-1.691 1.692v3.356c0 .934.758 1.691 1.691 1.691h7.324c.933 0 1.69-.757 1.691-1.69V7.007c0-.934-.757-1.692-1.691-1.692z&quot;/&gt;&lt;/svg&gt; Run&lt;/a&gt;
+      &lt;/div&gt;
+            
+      &lt;div class=&quot;nl-task&quot;&gt;
+        &lt;div class=&quot;nl-task-meta&quot;&gt;&lt;div class=&quot;nl-task-title&quot;&gt;Performance check&lt;/div&gt;&lt;div class=&quot;nl-task-desc&quot;&gt;See how fast your pages load, and what is slowing them down.&lt;/div&gt;&lt;/div&gt;
+        &lt;a class=&quot;nl-task-run&quot; href=&quot;https://app.netlify.com/projects/7e361096-1334-4c70-a54c-30ebaf46f27c/overview?promptTemplate=f8ef80a5-be9b-494d-9fac-a4ac5d5689a4&amp;from_hud=private&amp;hud_action=ar_task&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;currentColor&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5.68 9.925 4.607 8.85l-.013-.379 1.1-1.1.38.012 1.075 1.075.012.379-1.1 1.1zM9.96 9.925 8.886 8.85l-.013-.379 1.1-1.1.38.012 1.075 1.075.012.379-1.1 1.1z&quot;/&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M9.005 2.52v1.296h2.657a3.19 3.19 0 0 1 3.191 3.192v3.356a3.19 3.19 0 0 1-3.191 3.191H4.338a3.19 3.19 0 0 1-3.191-3.19V7.007a3.19 3.19 0 0 1 3.191-3.192h2.836V2.52l.229-.245h1.373zM4.338 5.316c-.934 0-1.691.758-1.691 1.692v3.356c0 .934.758 1.691 1.691 1.691h7.324c.933 0 1.69-.757 1.691-1.69V7.007c0-.934-.757-1.692-1.691-1.692z&quot;/&gt;&lt;/svg&gt; Run&lt;/a&gt;
+      &lt;/div&gt;
+            
+      &lt;div class=&quot;nl-task&quot;&gt;
+        &lt;div class=&quot;nl-task-meta&quot;&gt;&lt;div class=&quot;nl-task-title&quot;&gt;Security audit&lt;/div&gt;&lt;div class=&quot;nl-task-desc&quot;&gt;Look for common weak spots, like out-of-date code or open settings.&lt;/div&gt;&lt;/div&gt;
+        &lt;a class=&quot;nl-task-run&quot; href=&quot;https://app.netlify.com/projects/7e361096-1334-4c70-a54c-30ebaf46f27c/overview?promptTemplate=5f50f746-2ba1-4a3d-8a47-1a515f4420eb&amp;from_hud=private&amp;hud_action=ar_task&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;currentColor&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5.68 9.925 4.607 8.85l-.013-.379 1.1-1.1.38.012 1.075 1.075.012.379-1.1 1.1zM9.96 9.925 8.886 8.85l-.013-.379 1.1-1.1.38.012 1.075 1.075.012.379-1.1 1.1z&quot;/&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M9.005 2.52v1.296h2.657a3.19 3.19 0 0 1 3.191 3.192v3.356a3.19 3.19 0 0 1-3.191 3.191H4.338a3.19 3.19 0 0 1-3.191-3.19V7.007a3.19 3.19 0 0 1 3.191-3.192h2.836V2.52l.229-.245h1.373zM4.338 5.316c-.934 0-1.691.758-1.691 1.692v3.356c0 .934.758 1.691 1.691 1.691h7.324c.933 0 1.69-.757 1.691-1.69V7.007c0-.934-.757-1.692-1.691-1.692z&quot;/&gt;&lt;/svg&gt; Run&lt;/a&gt;
+      &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/section&gt;
+        &lt;div class=&quot;nl-mini&quot; id=&quot;nl-mini&quot;&gt;
+          &lt;span class=&quot;nl-mini-brand&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;-45.625 -47.625 456.25 456.25&quot; fill=&quot;none&quot; aria-hidden=&quot;true&quot;&gt;
+    &lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M122.608 207.222V298.975C122.608 301.415 123.574 303.775 125.317 305.518L177.467 357.668C181.06 361.261 186.932 361.261 190.525 357.668L232.675 315.519C236.268 311.926 236.268 306.053 232.675 302.434L133.119 202.878C129.231 198.99 122.608 201.726 122.608 207.222Z&quot; fill=&quot;white&quot;/&gt;
+    &lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M232.675 44.8449L190.525 2.69468C186.932 -0.898228 181.06 -0.898228 177.467 2.69468L125.317 54.846C123.574 56.5889 122.608 58.922 122.608 61.362V153.115C122.608 158.584 129.231 161.346 133.119 157.459L232.675 57.9031C236.268 54.3101 236.268 48.4385 232.675 44.8187V44.8449Z&quot; fill=&quot;white&quot;/&gt;
+    &lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M307.482 126.543L151.056 174.243C145.238 176.012 145.238 184.243 151.056 186.013L307.482 233.713C310.726 234.705 314.319 233.82 316.706 231.407L361.483 186.629C365.076 183.036 365.076 177.165 361.483 173.545L316.706 128.767C314.292 126.354 310.753 125.469 307.482 126.462V126.515V126.543Z&quot; fill=&quot;white&quot;/&gt;
+    &lt;path d=&quot;M48.6878 131.481L6.52195 173.647C2.91992 177.249 2.91992 183.089 6.52195 186.691L48.6883 228.857C52.2903 232.459 58.1302 232.459 61.7322 228.857L103.898 186.691C107.5 183.089 107.5 177.249 103.898 173.647L61.7317 131.481C58.1297 127.879 52.2899 127.879 48.6878 131.481Z&quot; fill=&quot;white&quot;/&gt;&lt;/svg&gt;&lt;span class=&quot;nl-mini-lock&quot;&gt;&lt;svg width=&quot;13&quot; height=&quot;13&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;currentColor&quot; fill-rule=&quot;evenodd&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M8 1.5A3.5 3.5 0 0 0 4.5 5v2H4A1.5 1.5 0 0 0 2.5 8.5v4A1.5 1.5 0 0 0 4 14h8a1.5 1.5 0 0 0 1.5-1.5v-4A1.5 1.5 0 0 0 12 7h-.5V5A3.5 3.5 0 0 0 8 1.5zm2 5.5V5a2 2 0 1 0-4 0v2h4z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;/span&gt;
+          &lt;button type=&quot;button&quot; class=&quot;nl-icon-btn nl-tap nl-mini-open&quot; id=&quot;nl-mini-open&quot;
+                  aria-label=&quot;Show Netlify site tools&quot;&gt;&lt;svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 4.5 8.5 8 12 11.5M7.5 4.5 4 8 7.5 11.5&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+          &lt;button type=&quot;button&quot; class=&quot;nl-icon-btn nl-tap nl-mini-hide&quot; id=&quot;nl-mini-hide&quot;
+                  aria-label=&quot;Hide Netlify tools on this site&quot;&gt;&lt;svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.9&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;section class=&quot;nl-tip&quot; id=&quot;nl-tip&quot; aria-label=&quot;Project visibility&quot;&gt;
+          This project is private - only your team and people you invite can view it.
+          &lt;a href=&quot;https://docs.netlify.com/manage/security/secure-access-to-sites/project-visibility/&quot;
+             target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Learn more &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#8599;&lt;/span&gt;&lt;/a&gt;
+        &lt;/section&gt;
+        &lt;div class=&quot;nl-bar&quot; role=&quot;toolbar&quot; aria-label=&quot;Netlify site tools&quot;&gt;
+          &lt;span class=&quot;nl-logo&quot;&gt;&lt;svg width=&quot;20&quot; height=&quot;20&quot; viewBox=&quot;-45.625 -47.625 456.25 456.25&quot; fill=&quot;none&quot; aria-hidden=&quot;true&quot;&gt;
+    &lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M122.608 207.222V298.975C122.608 301.415 123.574 303.775 125.317 305.518L177.467 357.668C181.06 361.261 186.932 361.261 190.525 357.668L232.675 315.519C236.268 311.926 236.268 306.053 232.675 302.434L133.119 202.878C129.231 198.99 122.608 201.726 122.608 207.222Z&quot; fill=&quot;white&quot;/&gt;
+    &lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M232.675 44.8449L190.525 2.69468C186.932 -0.898228 181.06 -0.898228 177.467 2.69468L125.317 54.846C123.574 56.5889 122.608 58.922 122.608 61.362V153.115C122.608 158.584 129.231 161.346 133.119 157.459L232.675 57.9031C236.268 54.3101 236.268 48.4385 232.675 44.8187V44.8449Z&quot; fill=&quot;white&quot;/&gt;
+    &lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M307.482 126.543L151.056 174.243C145.238 176.012 145.238 184.243 151.056 186.013L307.482 233.713C310.726 234.705 314.319 233.82 316.706 231.407L361.483 186.629C365.076 183.036 365.076 177.165 361.483 173.545L316.706 128.767C314.292 126.354 310.753 125.469 307.482 126.462V126.515V126.543Z&quot; fill=&quot;white&quot;/&gt;
+    &lt;path d=&quot;M48.6878 131.481L6.52195 173.647C2.91992 177.249 2.91992 183.089 6.52195 186.691L48.6883 228.857C52.2903 232.459 58.1302 232.459 61.7322 228.857L103.898 186.691C107.5 183.089 107.5 177.249 103.898 173.647L61.7317 131.481C58.1297 127.879 52.2899 127.879 48.6878 131.481Z&quot; fill=&quot;white&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+          &lt;button type=&quot;button&quot; class=&quot;nl-status&quot; id=&quot;nl-status&quot;
+                  aria-expanded=&quot;false&quot; aria-controls=&quot;nl-tip&quot;&gt;&lt;svg width=&quot;13&quot; height=&quot;13&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;currentColor&quot; fill-rule=&quot;evenodd&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M8 1.5A3.5 3.5 0 0 0 4.5 5v2H4A1.5 1.5 0 0 0 2.5 8.5v4A1.5 1.5 0 0 0 4 14h8a1.5 1.5 0 0 0 1.5-1.5v-4A1.5 1.5 0 0 0 12 7h-.5V5A3.5 3.5 0 0 0 8 1.5zm2 5.5V5a2 2 0 1 0-4 0v2h4z&quot;/&gt;&lt;/svg&gt;&lt;span class=&quot;nl-shrinks&quot;&gt;Private&lt;/span&gt;&lt;/button&gt;
+          &lt;span class=&quot;nl-sep&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
+          &lt;a class=&quot;nl-btn&quot; href=&quot;https://app.netlify.com/projects/7e361096-1334-4c70-a54c-30ebaf46f27c/overview?modal=share&amp;from_hud=private&amp;hud_action=share&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;svg width=&quot;15&quot; height=&quot;15&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;currentColor&quot; aria-hidden=&quot;true&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M7.5636 8C6.94548 8.31953 6.24382 8.5 5.5 8.5C4.75618 8.5 4.05452 8.31953 3.4364 8H1.5L0.5 9V13L1.5 14H9.5L10.5 13V9L9.5 8H7.5636ZM8.87868 9.5H7.90075C7.16414 9.82186 6.35125 10 5.5 10C4.64875 10 3.83586 9.82186 3.09925 9.5H2.12132L2 9.62132V12.3787L2.12132 12.5H8.87868L9 12.3787V9.62132L8.87868 9.5Z&quot;/&gt;&lt;path d=&quot;M13.9999 10.1213V11.8463L12.2043 11.8481L12.0039 12.0357V13.1606L12.2043 13.3481H13.7955L13.7975 13.3463H14.7024L15.4999 12.5V9.5L14.5001 8.5001L12.2043 8.49976L12.0039 8.68726V9.81225L12.2043 9.99976L13.8786 10L13.9999 10.1213Z&quot;/&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M5.5 7C6.88071 7 8 5.88071 8 4.5C8 3.11929 6.88071 2 5.5 2C4.11929 2 3 3.11929 3 4.5C3 5.88071 4.11929 7 5.5 7ZM5.5 5.5C6.05228 5.5 6.5 5.05228 6.5 4.5C6.5 3.94772 6.05228 3.5 5.5 3.5C4.94772 3.5 4.5 3.94772 4.5 4.5C4.5 5.05228 4.94772 5.5 5.5 5.5Z&quot;/&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M13.7 5.1C13.7 6.25937 12.7594 7.2 11.6 7.2C10.4406 7.2 9.5 6.25937 9.5 5.1C9.5 3.94062 10.4406 3 11.6 3C12.7594 3 13.7 3.94062 13.7 5.1ZM11.6 5.7C11.9309 5.7 12.2 5.43095 12.2 5.1C12.2 4.76905 11.9309 4.5 11.6 4.5C11.2691 4.5 11 4.76905 11 5.1C11 5.43095 11.2691 5.7 11.6 5.7Z&quot;/&gt;&lt;/svg&gt;
+            &lt;span class=&quot;nl-shrinks&quot;&gt;Share&lt;/span&gt;&lt;/a&gt;
+          &lt;button type=&quot;button&quot; class=&quot;nl-btn&quot; id=&quot;nl-tools&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;nl-pop&quot;&gt;&lt;svg width=&quot;15&quot; height=&quot;15&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;currentColor&quot; aria-hidden=&quot;true&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M7.98407 9.625L8.58935 11.0952C8.62792 11.1889 8.71922 11.25 8.82053 11.25H9.77587C9.88268 11.25 9.95527 11.1415 9.91454 11.0428L7.3828 4.90468C7.3442 4.81107 7.25294 4.75 7.15169 4.75H6.34295C6.24163 4.75 6.15033 4.81115 6.11177 4.90484L3.58524 11.0429C3.54461 11.1416 3.61719 11.25 3.72395 11.25H4.67399C4.7753 11.25 4.86659 11.1889 4.90516 11.0952L5.51045 9.625H7.98407ZM7.46943 8.375L6.74726 6.62092L6.02508 8.375H7.46943Z&quot;/&gt;&lt;path d=&quot;M10.75 11.25C10.6119 11.25 10.5 11.1381 10.5 11V5C10.5 4.86193 10.6119 4.75 10.75 4.75H11.5C11.6381 4.75 11.75 4.86193 11.75 5V11C11.75 11.1381 11.6381 11.25 11.5 11.25H10.75Z&quot;/&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M0 5.5C0 2.73858 2.23858 0.5 5 0.5H11C13.7614 0.5 16 2.73858 16 5.5V10.5C16 13.2614 13.7614 15.5 11 15.5H5C2.23858 15.5 0 13.2614 0 10.5V5.5ZM5 1.75H11C13.0711 1.75 14.75 3.42893 14.75 5.5V10.5C14.75 12.5711 13.0711 14.25 11 14.25H5C2.92893 14.25 1.25 12.5711 1.25 10.5V5.5C1.25 3.42893 2.92893 1.75 5 1.75Z&quot;/&gt;&lt;/svg&gt;
+            &lt;span class=&quot;nl-shrinks&quot;&gt;Pre-launch tools&lt;/span&gt;&lt;/button&gt;
+          &lt;a class=&quot;nl-publish&quot; href=&quot;https://app.netlify.com/projects/7e361096-1334-4c70-a54c-30ebaf46f27c/overview?modal=go-live&amp;from_hud=private&amp;hud_action=make_public&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;svg width=&quot;15&quot; height=&quot;15&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;currentColor&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M11.072 6C10.8557 5.99995 10.6443 5.93576 10.4644 5.81554C10.2846 5.69533 10.1444 5.52449 10.0617 5.32463C9.97895 5.12477 9.95733 4.90486 9.99956 4.69271C10.0418 4.48056 10.146 4.2857 10.299 4.13276C10.4519 3.97982 10.6468 3.87568 10.859 3.8335C11.0711 3.79132 11.291 3.81299 11.4909 3.89578C11.6907 3.97857 11.8615 4.11876 11.9817 4.29862C12.1019 4.47848 12.166 4.68994 12.166 4.90625C12.1658 5.19633 12.0505 5.47447 11.8454 5.67956C11.6402 5.88464 11.3621 5.9999 11.072 6Z&quot;/&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M3.59279 4.5H6.77473L8.48034 2.74577L10.1619 1L14.4308 1.00686L15 1.59031V6.01763L11.5291 9.61732L11.78 12.4852L11.1608 13.7165L8.58695 15.2986L7.59043 14.7959L7.31674 11.6676L4.624 8.875H1.65598L1.06836 7.92609L2.42011 5.22418L3.59279 4.5ZM8.7673 11.037L8.96573 13.305L10.0122 12.6618L10.2486 12.1917L10.1476 11.037L8.7673 11.037ZM8.43037 10.6616L12.036 6.93056L13.5 5.41225V2.50537L10.7987 2.50103L10.0283 3.30089L5.69627 7.82603L8.43037 10.6616ZM5.27424 7.38834L5.35943 6H4.01862L3.57089 6.27649L3.02131 7.375H5.26138L5.27424 7.38834Z&quot;/&gt;&lt;path d=&quot;M2.05008 10.9935L3.79156 9.6874L4.81429 10.7954L3.17932 12.0216L2.95615 13.1374L4.07201 12.9143L5.28155 11.3016L6.31603 12.4222L5.10008 14.0435L4.64717 14.3289L2.14717 14.8289L1.26465 13.9464L1.76465 11.4464L2.05008 10.9935Z&quot;/&gt;&lt;/svg&gt; Make public&lt;/a&gt;
+          &lt;button type=&quot;button&quot; class=&quot;nl-icon-btn nl-tap nl-min&quot; id=&quot;nl-min&quot;
+                  aria-label=&quot;Minimize Netlify tools&quot;&gt;&lt;svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4 4.5 7.5 8 4 11.5M8.5 4.5 12 8 8.5 11.5&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;script&gt;
+        
+    function nlSend(){
+      var wrap=document.querySelector('.nl-wrap'),boxes=[];
+      for(var i=0;i&lt;wrap.children.length;i++){
+        var c=wrap.children[i];
+        if(!c.offsetWidth||!c.offsetHeight)continue;
+        boxes.push({x:c.offsetLeft-wrap.offsetLeft+8,
+                    y:c.offsetTop-wrap.offsetTop+8,
+                    w:c.offsetWidth,h:c.offsetHeight});
+      }
+      parent.postMessage({nlHud:'resize',
+        width:wrap.offsetWidth+26,
+        height:wrap.offsetHeight+26,
+        boxes:boxes},'*');
+    }
+    function nlSendSoon(){requestAnimationFrame(nlSend);}
+    window.addEventListener('load',nlSend);
+    window.addEventListener('message',function(e){
+      if(e.source!==parent||!e.data||e.data.nlHud!=='viewport')return;
+      var s=document.documentElement.style;
+      s.setProperty('--nl-vw',e.data.w+'px');
+      s.setProperty('--nl-vh',e.data.h+'px');
+      document.documentElement.classList.toggle('nl-narrow',e.data.w&lt;600);
+      nlSendSoon();
+    });
+    var nlCoarse=window.matchMedia('(pointer: coarse)').matches;
+    function nlSubmit(form){
+      if(form.requestSubmit)return form.requestSubmit();
+      if(form.checkValidity&amp;&amp;!form.checkValidity())
+        return form.reportValidity&amp;&amp;form.reportValidity();
+      form.submit();
+    }
+  
+        var btn=document.getElementById('nl-tools'),pop=document.getElementById('nl-pop');
+        function setOpen(open){
+          pop.classList.toggle('open',open);
+          btn.setAttribute('aria-expanded',open?'true':'false');
+          nlSendSoon();
+        }
+        btn.addEventListener('click',function(){setOpen(!pop.classList.contains('open'));});
+        document.getElementById('nl-pop-close').addEventListener('click',function(){setOpen(false);btn.focus();});
+
+        var statusBtn=document.getElementById('nl-status'),tip=document.getElementById('nl-tip'),tipTimer=null;
+        function setTip(open){
+          tip.classList.toggle('open',open);
+          statusBtn.setAttribute('aria-expanded',open?'true':'false');
+          nlSendSoon();
+        }
+        function openTip(){clearTimeout(tipTimer);setTip(true);}
+        function closeTipSoon(){clearTimeout(tipTimer);tipTimer=setTimeout(function(){setTip(false);},200);}
+        if(!nlCoarse){
+          statusBtn.addEventListener('mouseenter',openTip);
+          statusBtn.addEventListener('mouseleave',closeTipSoon);
+          tip.addEventListener('mouseenter',openTip);
+          tip.addEventListener('mouseleave',closeTipSoon);
+        }
+        statusBtn.addEventListener('focus',function(){
+          var keyboard;
+          try{keyboard=statusBtn.matches(':focus-visible');}catch(e){keyboard=!nlCoarse;}
+          if(keyboard)openTip();
+        });
+        statusBtn.addEventListener('blur',closeTipSoon);
+        statusBtn.addEventListener('click',function(){
+          clearTimeout(tipTimer);
+          setTip(nlCoarse ? !tip.classList.contains('open') : true);
+        });
+
+        var root=document.documentElement;
+        function setStage(value){
+          root.classList.toggle('nl-mini-state',value==='mini');
+          if(value==='mini'){setOpen(false);setTip(false);}
+          parent.postMessage({nlHud:'state',value:value},'*');
+          nlSendSoon();
+        }
+        document.getElementById('nl-min').addEventListener('click',function(){
+          setStage('mini');
+          document.getElementById('nl-mini-open').focus();
+        });
+        document.getElementById('nl-mini').addEventListener('click',function(e){
+          if(e.target.closest('#nl-mini-hide'))return;
+          setStage('');
+          document.getElementById('nl-min').focus();
+        });
+        document.getElementById('nl-mini-hide').addEventListener('click',function(){
+          parent.postMessage({nlHud:'state',value:'hidden'},'*');
+        });
+        document.addEventListener('keydown',function(e){
+          if(e.key!=='Escape')return;
+          if(tip.classList.contains('open')){setTip(false);statusBtn.focus();return;}
+          if(pop.classList.contains('open')){setOpen(false);btn.focus();}
+        });
+      &lt;/script&gt;
+    &lt;/body&gt;&lt;/html&gt;" style="position: fixed; bottom: 0px; right: 0px; border: 0px; margin: 0px; padding: 0px; background: none; color-scheme: dark; z-index: 2147483645; width: 352px; height: 78px; clip-path: path(&quot;M 3 3 H 339 V 65 H 3 Z&quot;);" data-nl-ready="1"></iframe></body></html>
